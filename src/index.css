@@ -73,6 +73,25 @@ h1{
     animation-delay: 0.2s;
   }
 }
+/* Terminal scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 120, 0.25);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 120, 120, 0.45);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
 /* The typewriter cursor effect */
 @keyframes blink-caret {
   from,

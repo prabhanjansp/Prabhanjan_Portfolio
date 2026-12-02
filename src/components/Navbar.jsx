@@ -1,7 +1,19 @@
 import PropTypes from "prop-types";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaMoon, FaSun, FaBars, FaTimes, FaChevronDown } from "react-icons/fa";
+import {
+  FaMoon,
+  FaSun,
+  FaBars,
+  FaTimes,
+  FaChevronDown,
+  FaUser,
+  FaBriefcase,
+  FaCode,
+  FaTools,
+  FaGraduationCap,
+  FaEnvelope,
+} from "react-icons/fa";
 import { useLocation } from "react-router-dom";
 
 const Navbar = ({ darkMode, toggleDarkMode }) => {
@@ -18,12 +30,12 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
   const sectionRefs = useRef({});
 
   const navItems = [
-    { name: "about", label: " About" },
-    { name: "experience", label: "Experience" },
-    { name: "projects", label: "Projects" },
-    { name: "skills", label: "Skills" },
-    { name: "education", label: "Education" },
-    { name: "contact", label: "Contact" },
+    { name: "about", label: "About", icon: <FaUser /> },
+    { name: "experience", label: "Experience", icon: <FaBriefcase /> },
+    { name: "projects", label: "Projects", icon: <FaCode /> },
+    { name: "skills", label: "Skills", icon: <FaTools /> },
+    { name: "education", label: "Education", icon: <FaGraduationCap /> },
+    { name: "contact", label: "Contact", icon: <FaEnvelope /> },
   ];
 
   // Calculate navbar height dynamically
@@ -102,7 +114,7 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
       const sectionId = location.hash.replace("#", "");
       setTimeout(() => {
         scrollToSection(sectionId, true);
-      }, 300); // Increased delay for page load
+      }, 300);
     }
   }, [location]);
 
@@ -115,22 +127,17 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
 
       const element = document.getElementById(sectionId);
       if (element) {
-        // Calculate dynamic offset based on current navbar state
         let offset = navbarHeight;
 
-        // For mobile, we need additional offset when menu is open
         if (window.innerWidth < 1024 && mobileMenuOpen) {
-          // Add extra offset for mobile menu height
           offset += 50;
         }
 
-        // Get accurate position
         const elementPosition = element.getBoundingClientRect().top;
         const currentScrollPosition =
           window.pageYOffset || document.documentElement.scrollTop;
         const targetPosition = elementPosition + currentScrollPosition - offset;
 
-        // Smooth scroll with requestAnimationFrame for better performance
         const startPosition = currentScrollPosition;
         const distance = targetPosition - startPosition;
         const duration = 600;
@@ -141,7 +148,6 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
           const timeElapsed = currentTime - startTime;
           const progress = Math.min(timeElapsed / duration, 1);
 
-          // Easing function for smooth scrolling
           const easeInOutCubic = (t) => {
             return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
           };
@@ -152,22 +158,18 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
           if (timeElapsed < duration) {
             requestAnimationFrame(animateScroll);
           } else {
-            // Ensure final position is accurate
             window.scrollTo(0, targetPosition);
           }
         };
 
         requestAnimationFrame(animateScroll);
 
-        // Set active section immediately
         setActiveSection(sectionId);
 
-        // Update URL without causing scroll
         if (!isInitialLoad) {
           window.history.replaceState(null, null, `#${sectionId}`);
         }
 
-        // Close mobile menu after successful scroll
         if (mobileMenuOpen) {
           scrollTimeoutRef.current = setTimeout(() => {
             setMobileMenuOpen(false);
@@ -249,6 +251,18 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
 
   return (
     <>
+      {/* Scroll Progress Indicator */}
+      <motion.div
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: scrolled ? 1 : 0 }}
+        className="fixed top-0 left-0 right-0 h-0.5 z-50 origin-left"
+        style={{
+          background: darkMode
+            ? "linear-gradient(90deg, #f97316, #fb923c, #f59e0b)"
+            : "linear-gradient(90deg, #f59e0b, #fbbf24, #f97316)",
+        }}
+      />
+
       {/* Main Navbar */}
       <motion.nav
         ref={navbarRef}
@@ -258,12 +272,12 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
         className={`fixed w-full z-40 transition-all duration-300 ${
           scrolled
             ? darkMode
-              ? "bg-gray-900/95 backdrop-blur-xl shadow-2xl"
-              : "bg-white/95 backdrop-blur-xl shadow-xl"
+              ? "bg-zinc-900/95 backdrop-blur-xl shadow-2xl border-b border-zinc-800"
+              : "bg-white/95 backdrop-blur-xl shadow-xl border-b border-zinc-100"
             : "bg-transparent"
         }`}
       >
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-4 py-3">
           <div className="flex justify-between items-center">
             {/* Logo */}
             <motion.div
@@ -274,29 +288,32 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
             >
               <div
                 className={`absolute inset-0 rounded-2xl blur-xl transition-opacity duration-300 ${
-                  darkMode ? "bg-orange-500/30" : "bg-orange-500"
+                  darkMode ? "bg-orange-500/30" : "bg-orange-500/20"
                 } group-hover:opacity-100 opacity-0`}
               />
               <div
-                className={`relative flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-xl ${
+                className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-lg ${
                   darkMode
-                    ? "bg-gray-800/80 text-white border border-orange-800/50"
-                    : "bg-white/90 text-gray-900 border border-orange-500"
-                } backdrop-blur-sm`}
+                    ? "bg-zinc-800/80 text-white border border-zinc-700"
+                    : "bg-white/90 text-zinc-900 border border-zinc-200"
+                } backdrop-blur-sm shadow-md hover:shadow-lg transition-shadow`}
               >
+                {/* Terminal-style prompt */}
                 <span
-                  className={`text-xl ${
-                    darkMode ? "text-orange-400" : "text-orange-600"
+                  className={`text-base font-mono ${
+                    darkMode ? "text-green-400" : "text-green-600"
                   }`}
                 >
-                  {"$~/"}
+                  $~/
                 </span>
-                <span className="hidden sm:inline-block">Prabhanjan</span>
+                <span className="hidden sm:inline-block font-mono tracking-tight">
+                  Prabhanjan
+                </span>
                 <span
-                  className={`text-xs px-2 py-1 rounded-md ${
+                  className={`text-[10px] font-mono px-2 py-0.5 rounded-md ${
                     darkMode
-                      ? "bg-orange-900/40 text-orange-300"
-                      : "bg-orange-100 text-orange-500"
+                      ? "bg-orange-500/20 text-orange-300 border border-orange-500/30"
+                      : "bg-orange-50 text-orange-600 border border-orange-200"
                   }`}
                 >
                   Dev
@@ -319,19 +336,19 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                   <a
                     href={`#${item.name}`}
                     onClick={(e) => handleDesktopNavClick(e, item.name)}
-                    className={`relative flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
+                    className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-mono font-medium transition-all duration-300 ${
                       activeSection === item.name
                         ? darkMode
-                          ? "text-orange-300 bg-orange-900/20"
-                          : "text-orange-600 bg-orange-100"
+                          ? "text-orange-300 bg-orange-500/10 border border-orange-500/30"
+                          : "text-orange-600 bg-orange-50 border border-orange-200"
                         : darkMode
-                          ? "text-gray-300 hover:text-white hover:bg-gray-800/50"
-                          : "text-gray-700 hover:text-gray-900 hover:bg-orange-50"
+                          ? "text-zinc-300 hover:text-white hover:bg-zinc-800/50"
+                          : "text-zinc-600 hover:text-zinc-900 hover:bg-orange-50"
                     }`}
                   >
                     <span
-                      className={`text-base ${
-                        darkMode ? "text-orange-400" : "text-orange-600"
+                      className={`text-xs ${
+                        darkMode ? "text-green-400" : "text-green-600"
                       }`}
                     >
                       $~/
@@ -342,10 +359,10 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                     {activeSection === item.name && (
                       <motion.div
                         layoutId="activeIndicator"
-                        className={`absolute bottom-1 left-1/2 -translate-x-1/2 w-6 h-1 rounded-full ${
+                        className={`absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full ${
                           darkMode
-                            ? "bg-gradient-to-r from-orange-400 to-orange-600"
-                            : "bg-gradient-to-r from-orange-500 to-orange-600"
+                            ? "bg-gradient-to-r from-orange-400 to-rose-500"
+                            : "bg-gradient-to-r from-orange-500 to-rose-500"
                         }`}
                       />
                     )}
@@ -357,8 +374,8 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                       layoutId="hoverEffect"
                       className={`absolute inset-0 rounded-xl -z-10 ${
                         darkMode
-                          ? "bg-gradient-to-r from-orange-500/10 to-orange-600/10"
-                          : "bg-gradient-to-r from-orange-500/10 to-orange-600/10"
+                          ? "bg-gradient-to-r from-orange-500/5 to-rose-500/5"
+                          : "bg-gradient-to-r from-orange-500/5 to-rose-500/5"
                       }`}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
@@ -379,17 +396,16 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                   whileHover={{ scale: 1.1, rotate: 180 }}
                   whileTap={{ scale: 0.9 }}
                   onClick={toggleDarkMode}
-                  className={`relative p-3 rounded-xl overflow-hidden ${
+                  className={`relative p-2.5 rounded-xl overflow-hidden font-mono text-xs transition-all ${
                     darkMode
-                      ? "bg-gradient-to-br from-gray-800 to-gray-900 text-orange-300"
-                      : "bg-gradient-to-br from-orange-50 to-orange-100 text-orange-600"
-                  } border ${
-                    darkMode
-                      ? "border-orange-800/50 shadow-lg shadow-orange-900/20"
-                      : "border-orange-200 shadow-lg shadow-orange-200/30"
-                  }`}
+                      ? "bg-zinc-800/80 text-orange-300 border border-zinc-700 hover:border-orange-500/50"
+                      : "bg-white text-orange-600 border border-zinc-200 hover:border-orange-400"
+                  } shadow-md hover:shadow-lg`}
                 >
-                  <div className="relative z-10">
+                  <div className="relative z-10 flex items-center gap-2">
+                    <span className="text-[10px] font-mono opacity-50">
+                      {darkMode ? "🌙" : "☀️"}
+                    </span>
                     {darkMode ? <FaSun /> : <FaMoon />}
                   </div>
                   <motion.div
@@ -399,8 +415,8 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                     }}
                     className={`absolute inset-0 ${
                       darkMode
-                        ? "bg-gradient-to-br from-orange-500/20 to-yellow-500/20"
-                        : "bg-gradient-to-br from-blue-500/20 to-indigo-500/20"
+                        ? "bg-gradient-to-br from-orange-500/10 to-rose-500/10"
+                        : "bg-gradient-to-br from-blue-500/10 to-indigo-500/10"
                     }`}
                   />
                 </motion.button>
@@ -408,15 +424,15 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
             </div>
 
             {/* Mobile Menu Button */}
-            <div className="lg:hidden flex items-center gap-3">
+            <div className="lg:hidden flex items-center gap-2">
               {/* Theme Toggle - Mobile */}
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 onClick={toggleDarkMode}
-                className={`p-2.5 rounded-lg ${
+                className={`p-2.5 rounded-xl text-sm font-mono ${
                   darkMode
-                    ? "bg-gray-800 text-orange-300"
-                    : "bg-orange-100 text-orange-600"
+                    ? "bg-zinc-800/80 text-orange-300 border border-zinc-700"
+                    : "bg-white text-orange-600 border border-zinc-200"
                 }`}
               >
                 {darkMode ? <FaSun /> : <FaMoon />}
@@ -425,13 +441,13 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
               {/* Mobile Menu Toggle */}
               <motion.button
                 data-menu-button
-                whileHover={{ scale: 1.1 }}
+                whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className={`p-2.5 rounded-lg relative ${
+                className={`p-2.5 rounded-xl relative font-mono ${
                   darkMode
-                    ? "bg-gray-800 text-white"
-                    : "bg-orange-100 text-gray-800"
+                    ? "bg-zinc-800/80 text-white border border-zinc-700 hover:border-orange-500/50"
+                    : "bg-white text-zinc-800 border border-zinc-200 hover:border-orange-400"
                 }`}
               >
                 {mobileMenuOpen ? <FaTimes /> : <FaBars />}
@@ -446,7 +462,7 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                       repeat: Infinity,
                       repeatType: "loop",
                     }}
-                    className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${
+                    className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${
                       darkMode ? "bg-orange-400" : "bg-orange-500"
                     }`}
                   />
@@ -461,16 +477,16 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
               <motion.div
                 ref={mobileMenuRef}
                 initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                animate={{ opacity: 1, height: "auto", marginTop: 16 }}
+                animate={{ opacity: 1, height: "auto", marginTop: 12 }}
                 exit={{ opacity: 0, height: 0, marginTop: 0 }}
                 transition={{ duration: 0.3 }}
-                className={`lg:hidden rounded-2xl overflow-hidden ${
+                className={`lg:hidden rounded-2xl overflow-hidden border ${
                   darkMode
-                    ? "bg-gray-900/95 backdrop-blur-xl"
-                    : "bg-white/95 backdrop-blur-xl"
+                    ? "bg-zinc-900/95 backdrop-blur-xl border-zinc-800"
+                    : "bg-white/95 backdrop-blur-xl border-zinc-200"
                 } shadow-2xl`}
               >
-                <div className="p-4 space-y-2">
+                <div className="p-3 space-y-1">
                   {navItems.map((item, index) => (
                     <motion.button
                       key={item.name}
@@ -480,25 +496,38 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                       transition={{ delay: index * 0.05 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => handleMobileNavClick(item.name)}
-                      className={`flex items-center gap-3 w-full px-4 py-3.5 rounded-xl text-left font-medium transition-all ${
+                      className={`flex items-center gap-3 w-full px-4 py-3.5 rounded-xl text-left font-mono text-sm transition-all ${
                         activeSection === item.name
                           ? darkMode
-                            ? "bg-gradient-to-r from-orange-900/30 to-orange-800/30 text-orange-300 border border-orange-800/50"
-                            : "bg-gradient-to-r from-orange-100 to-orange-50 text-orange-600 border border-orange-200"
+                            ? "bg-gradient-to-r from-orange-500/10 to-rose-500/10 text-orange-300 border border-orange-500/30"
+                            : "bg-gradient-to-r from-orange-50 to-rose-50 text-orange-600 border border-orange-200"
                           : darkMode
-                            ? "text-gray-300 hover:bg-gray-800/50"
-                            : "text-gray-700 hover:bg-orange-50"
+                            ? "text-zinc-300 hover:bg-zinc-800/50"
+                            : "text-zinc-600 hover:bg-orange-50"
                       }`}
                     >
                       <span
-                        className={`text-lg ${
+                        className={`text-xs ${
                           activeSection === item.name
                             ? darkMode
                               ? "text-orange-400"
                               : "text-orange-600"
                             : darkMode
-                              ? "text-gray-400"
-                              : "text-gray-500"
+                              ? "text-zinc-400"
+                              : "text-zinc-500"
+                        }`}
+                      >
+                        $~/
+                      </span>
+                      <span
+                        className={`text-base ${
+                          activeSection === item.name
+                            ? darkMode
+                              ? "text-orange-400"
+                              : "text-orange-600"
+                            : darkMode
+                              ? "text-zinc-400"
+                              : "text-zinc-500"
                         }`}
                       >
                         {item.icon}
@@ -507,7 +536,7 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                       {activeSection === item.name && (
                         <motion.div
                           layoutId="mobileActive"
-                          className={`ml-auto w-2 h-2 rounded-full ${
+                          className={`ml-auto w-1.5 h-1.5 rounded-full ${
                             darkMode ? "bg-orange-400" : "bg-orange-500"
                           }`}
                         />
@@ -531,14 +560,16 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
             className="fixed bottom-8 left-1/2 -translate-x-1/2 z-30 hidden md:block"
           >
             <motion.div
-              animate={{ y: [0, 10, 0] }}
+              animate={{ y: [0, 8, 0] }}
               transition={{ duration: 2, repeat: Infinity }}
-              className={`flex flex-col items-center gap-2 ${
-                darkMode ? "text-orange-300" : "text-orange-600"
+              className={`flex flex-col items-center gap-1.5 ${
+                darkMode ? "text-orange-400" : "text-orange-600"
               }`}
             >
-              <span className="text-xs font-medium">Scroll</span>
-              <FaChevronDown className="text-lg" />
+              <span className="text-[10px] font-mono uppercase tracking-wider opacity-60">
+                Scroll
+              </span>
+              <FaChevronDown className="text-sm" />
             </motion.div>
           </motion.div>
         )}
@@ -554,13 +585,13 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={scrollToTop}
-            className={`fixed bottom-8 right-8 z-30 p-3 rounded-full shadow-xl ${
+            className={`fixed bottom-8 right-8 z-30 p-3.5 rounded-2xl shadow-xl font-mono ${
               darkMode
-                ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white"
-                : "bg-gradient-to-r from-orange-500 to-orange-600 text-white"
-            }`}
+                ? "bg-gradient-to-r from-orange-500 to-rose-500 text-white border border-orange-500/30"
+                : "bg-gradient-to-r from-orange-500 to-rose-500 text-white"
+            } hover:shadow-orange-500/30 transition-shadow`}
           >
-            <FaChevronDown className="rotate-180" />
+            <FaChevronDown className="rotate-180 text-sm" />
           </motion.button>
         )}
       </AnimatePresence>

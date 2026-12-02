@@ -1,363 +1,435 @@
 import PropTypes from "prop-types";
 import { motion } from "framer-motion";
-import { projectsData } from "../data/ProjectsData";
-import { FaGithub, FaExternalLinkAlt, FaStar } from "react-icons/fa";
 import { useState } from "react";
+import { TypeAnimation } from "react-type-animation";
+import { projectsData } from "../data/ProjectsData";
+import GridBackground from "./GridBackground";
+import Tilt from "./Tilt";
+
+// MUI Icons
+import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import LaunchIcon from "@mui/icons-material/Launch";
+
+// Brand icons
 import {
-  SiJavascript,
-  SiReact,
-  SiNextdotjs,
-  SiTypescript,
-  SiMongodb,
-  SiTailwindcss,
-  SiNodedotjs,
-  SiFirebase,
-  SiGraphql,
+    SiReact,
+    SiRedux,
+    SiTypescript,
+    SiJavascript,
+    SiNodedotjs,
+    SiFirebase,
+    SiTailwindcss,
+    SiGraphql,
+    SiNextdotjs,
+    SiVite,
+    SiVuedotjs,
+    SiMongodb,
+    SiMui,
 } from "react-icons/si";
 
+// Map tech strings → brand color + icon (mirrors Experience.TECH_ICONS)
+const TECH_ICONS = {
+    React: { icon: SiReact, color: "#61DAFB" },
+    "React.js": { icon: SiReact, color: "#61DAFB" },
+    "React js": { icon: SiReact, color: "#61DAFB" },
+    "React Native": { icon: SiReact, color: "#61DAFB" },
+    Redux: { icon: SiRedux, color: "#764ABC" },
+    TypeScript: { icon: SiTypescript, color: "#3178C6" },
+    Typescript: { icon: SiTypescript, color: "#3178C6" },
+    JavaScript: { icon: SiJavascript, color: "#F7DF1E" },
+    "Node.js": { icon: SiNodedotjs, color: "#339933" },
+    Nodejs: { icon: SiNodedotjs, color: "#339933" },
+    Firebase: { icon: SiFirebase, color: "#FFCA28" },
+    "Tailwind CSS": { icon: SiTailwindcss, color: "#06B6D4" },
+    TailwindCSS: { icon: SiTailwindcss, color: "#06B6D4" },
+    Tailwindcss: { icon: SiTailwindcss, color: "#06B6D4" },
+    "Next.js": { icon: SiNextdotjs, color: "#FFFFFF" },
+    "Apollo GraphQL": { icon: SiGraphql, color: "#E10098" },
+    GraphQL: { icon: SiGraphql, color: "#E10098" },
+    Vite: { icon: SiVite, color: "#646CFF" },
+    Vue: { icon: SiVuedotjs, color: "#4FC08D" },
+    MongoDB: { icon: SiMongodb, color: "#47A248" },
+    "Material UI": { icon: SiMui, color: "#007FFF" },
+    "Material-UI": { icon: SiMui, color: "#007FFF" },
+    "Material ui": { icon: SiMui, color: "#007FFF" },
+    "Material Ui": { icon: SiMui, color: "#007FFF" },
+};
+
+// Compact fallback for project "highlights" / responsibilities
+const Project = ({ project, darkMode, idx }) => {
+    const [hoveredCard, setHoveredCard] = useState(false);
+    const isFeatured = project.featured;
+
+    // Build a list of feature bullets from the description (first sentence + any sentence
+    // that mentions a number / %) so the card carries the same "responsibilities" rhythm.
+    const features = project.highlights?.length
+        ? project.highlights
+        : (() => {
+              const desc = project.description || "";
+              const sentences = desc
+                  .split(/(?<=[.!?])\s+/)
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+              return sentences.slice(0, 4);
+          })();
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{
+                duration: 0.5,
+                delay: idx * 0.08,
+                ease: "easeOut",
+            }}
+            onMouseEnter={() => setHoveredCard(true)}
+            onMouseLeave={() => setHoveredCard(false)}
+        >
+            <Tilt max={5} scale={1.01} className="h-full">
+                <div
+                    className={`group relative h-full flex flex-col rounded-2xl overflow-hidden border backdrop-blur-sm transition-all duration-300 ${
+                        darkMode
+                            ? "bg-zinc-800/80 border-zinc-700 hover:border-orange-500/50"
+                            : "bg-white border-zinc-200 hover:border-orange-400"
+                    } ${
+                        hoveredCard ? "shadow-2xl" : "shadow-md"
+                    }`}
+                >
+                    {/* Hover gradient sheen */}
+                    <div
+                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-orange-500 to-rose-500"
+                        style={{ filter: "blur(40px)", opacity: 0.08 }}
+                    />
+
+                    {/* Featured badge — mirrors Experience "Now" pill */}
+                    {isFeatured && (
+                        <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] font-bold uppercase tracking-wider shadow-lg">
+                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                            Featured
+                        </div>
+                    )}
+
+                    <div className="relative p-5 sm:p-6 flex flex-col flex-1">
+                        {/* Top row: icon avatar + title + handle */}
+                        <div className="flex items-start gap-3 mb-3">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md">
+                                <RocketLaunchIcon sx={{ fontSize: 22 }} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <h3
+                                    className={`text-base sm:text-lg font-bold leading-tight ${
+                                        darkMode ? "text-white" : "text-zinc-900"
+                                    }`}
+                                >
+                                    <TypeAnimation
+                                        sequence={[project.title]}
+                                        wrapper="span"
+                                        cursor={false}
+                                        speed={40}
+                                        className="font-mono"
+                                    />
+                                </h3>
+                                <p
+                                    className={`text-xs sm:text-sm font-medium mt-0.5 ${
+                                        darkMode ? "text-orange-400" : "text-orange-600"
+                                    }`}
+                                >
+                                    @ {project.subtitle || project.category || "Open Source"}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Meta badges */}
+                        <div className="flex flex-wrap gap-1.5 mb-4">
+                            {project.year && (
+                                <span
+                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                        darkMode
+                                            ? "bg-zinc-900 text-zinc-300 border border-zinc-700"
+                                            : "bg-zinc-50 text-zinc-700 border border-zinc-200"
+                                    }`}
+                                >
+                                    <CalendarMonthOutlinedIcon sx={{ fontSize: 12 }} />
+                                    {project.year}
+                                </span>
+                            )}
+                            {project.role && (
+                                <span
+                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                        darkMode
+                                            ? "bg-zinc-900 text-zinc-300 border border-zinc-700"
+                                            : "bg-zinc-50 text-zinc-700 border border-zinc-200"
+                                    }`}
+                                >
+                                    <LocationOnOutlinedIcon sx={{ fontSize: 12 }} />
+                                    {project.role}
+                                </span>
+                            )}
+                            {project.category && (
+                                <span
+                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                        darkMode
+                                            ? "bg-orange-500/15 text-orange-300 border border-orange-500/30"
+                                            : "bg-orange-50 text-orange-700 border border-orange-200"
+                                    }`}
+                                >
+                                    {project.category}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Features — mirrors Experience "responsibilities" */}
+                        {features.length > 0 && (
+                            <ul className="space-y-1.5 mb-4 min-h-[5.5rem]">
+                                {features.slice(0, 4).map((item, i) => (
+                                    <motion.li
+                                        key={i}
+                                        initial={{ opacity: 0, x: -6 }}
+                                        whileInView={{ opacity: 1, x: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: i * 0.04 }}
+                                        className={`flex items-start gap-2 text-[11px] sm:text-xs leading-relaxed font-mono ${
+                                            darkMode ? "text-zinc-300" : "text-zinc-700"
+                                        }`}
+                                    >
+                                        <ArrowForwardIcon
+                                            sx={{ fontSize: 12, mt: 0.4 }}
+                                            className="text-orange-500 flex-shrink-0"
+                                        />
+                                        <span>{item}</span>
+                                    </motion.li>
+                                ))}
+                            </ul>
+                        )}
+
+                        {/* Tech stack with brand-colored icons */}
+                        {project.technologies?.length > 0 && (
+                            <div className="flex-1">
+                                <div
+                                    className={`text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest mb-2 ${
+                                        darkMode ? "text-zinc-500" : "text-zinc-400"
+                                    }`}
+                                >
+                                    Tech Stack
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {project.technologies.map((tech, i) => {
+                                        const mapped = TECH_ICONS[tech];
+                                        const Icon = mapped?.icon;
+                                        return (
+                                            <motion.div
+                                                key={i}
+                                                whileHover={{ y: -2, scale: 1.06 }}
+                                                whileTap={{ scale: 0.95 }}
+                                                title={tech}
+                                                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-medium border transition-all ${
+                                                    darkMode
+                                                        ? "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-orange-500/60 hover:text-orange-300"
+                                                        : "bg-white border-zinc-200 text-zinc-700 hover:border-orange-400 hover:text-orange-600"
+                                                }`}
+                                            >
+                                                {Icon && (
+                                                    <Icon
+                                                        style={{ color: mapped.color }}
+                                                        size={11}
+                                                    />
+                                                )}
+                                                {tech}
+                                            </motion.div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Action row — GitHub / Live (matches Experience card affordance) */}
+                        {(project.github || project.live) && (
+                            <div className="flex items-center gap-2 mt-auto pt-4 border-t border-zinc-700/40 dark:border-zinc-700/40">
+                                {project.github && (
+                                    <a
+                                        href={project.github}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-mono font-medium border transition-all ${
+                                            darkMode
+                                                ? "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-orange-500/60 hover:text-orange-300"
+                                                : "bg-white border-zinc-200 text-zinc-700 hover:border-orange-400 hover:text-orange-600"
+                                        }`}
+                                    >
+                                        <GitHubIcon sx={{ fontSize: 13 }} />
+                                        Code
+                                    </a>
+                                )}
+                                {project.live && (
+                                    <a
+                                        href={project.live}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md hover:shadow-orange-500/30 hover:scale-[1.02] transition-all"
+                                    >
+                                        <LaunchIcon sx={{ fontSize: 13 }} />
+                                        Live
+                                    </a>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </Tilt>
+        </motion.div>
+    );
+};
+
 const Projects = ({ darkMode, id }) => {
-  const [hoveredProject, setHoveredProject] = useState(null);
-  const [activeFilter, setActiveFilter] = useState("All");
+    const filteredProjects = projectsData;
 
-  // Expanded tech icons mapping
-  const techIcons = {
-    JavaScript: <SiJavascript />,
-    React: <SiReact />,
-    "Next.js": <SiNextdotjs />,
-    TypeScript: <SiTypescript />,
-    MongoDB: <SiMongodb />,
-    TailwindCSS: <SiTailwindcss />,
-    "Node.js": <SiNodedotjs />,
-    Firebase: <SiFirebase />,
-    GraphQL: <SiGraphql />,
-  };
-
-  // Get all unique technologies for filtering
-  const allTechnologies = ["All", ...new Set(projectsData.flatMap(project => project.technologies))];
-
-  // Filter projects based on selected technology
-  const filteredProjects = activeFilter === "All"
-    ? projectsData
-    : projectsData.filter(project => project.technologies.includes(activeFilter));
-
-  // Card variants for staggered animation
-  const cardVariants = {
-    offscreen: {
-      y: 50,
-      opacity: 0,
-      scale: 0.95,
-    },
-    onscreen: {
-      y: 0,
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: "spring",
-        bounce: 0.3,
-        duration: 0.8,
-      },
-    },
-  };
-
-  // Container variant for staggered children
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  return (
-    <motion.section
-      id={id}
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.8 }}
-      viewport={{ once: true, margin: "-100px" }}
-      className={`relative min-h-screen pt-16 pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden ${darkMode ? "bg-gray-900" : "bg-gray-50"
-        }`}
-    >
-
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Title section with enhanced animation */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-12 md:mb-16"
+    return (
+        <section
+            id={id}
+            className={`relative min-h-screen py-16 sm:py-20 px-4 sm:px-6 lg:px-8 overflow-hidden ${
+                darkMode ? "bg-zinc-900" : "bg-zinc-50"
+            }`}
         >
-          <div className="inline-block relative mb-4">
-            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${darkMode ? "text-gray-100" : "text-gray-900"
-              }`}>
-              Featured <span className={`bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-orange-600`}>Projects</span>
-            </h1>
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className={`h-1 rounded-full bg-gradient-to-r from-orange-500 to-orange-600`}
-            />
-          </div>
-          <p className={`mt-4 text-lg md:text-xl max-w-3xl mx-auto ${darkMode ? "text-gray-300" : "text-gray-600"
-            }`}>
-            Crafting digital experiences with modern technologies
-          </p>
-        </motion.div>
-
-        {/* Filter chips for technologies */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="mb-10 flex flex-wrap justify-center gap-3"
-        >
-          {allTechnologies.map((tech, index) => (
-            <motion.button
-              key={tech}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ delay: index * 0.05 }}
-              viewport={{ once: true }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setActiveFilter(tech)}
-              className={`px-4 py-2 rounded-full text-sm md:text-base font-medium transition-all flex items-center gap-2 ${activeFilter === tech
-                  ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30'
-                  : darkMode
-                    ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                    : 'bg-white text-gray-700 hover:bg-gray-100 shadow-md'
-                }`}
-            >
-              {tech === "All" && <FaStar className="text-xs" />}
-              {techIcons[tech] && <span>{techIcons[tech]}</span>}
-              {tech}
-            </motion.button>
-          ))}
-        </motion.div>
-
-        {/* Projects grid with masonry layout on large screens */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8"
-        >
-          {filteredProjects.map((project, index) => (
-            <motion.article
-              key={index}
-              variants={cardVariants}
-              custom={index}
-              onHoverStart={() => setHoveredProject(index)}
-              onHoverEnd={() => setHoveredProject(null)}
-              whileHover={{
-                y: -8,
-                transition: { type: "spring", stiffness: 300, damping: 20 }
-              }}
-              className={`relative group rounded-2xl overflow-hidden ${darkMode ? 'bg-gray-800/80' : 'bg-white/90'
-                } backdrop-blur-sm border ${darkMode ? 'border-orange-800/50' : 'border-orange-200'
-                } shadow-xl hover:shadow-2xl transition-shadow duration-300`}
-            >
-              {/* Featured badge */}
-              {project.featured && (
-                <div className={`absolute top-4 right-4 z-20 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-orange-500 to-orange-600 text-white`}>
-                  Featured
-                </div>
-              )}
-
-              {/* Project image with overlay */}
-              <div className="relative h-56 md:h-64 overflow-hidden">
-                <motion.img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  initial={{ scale: 1 }}
-                  animate={{ scale: hoveredProject === index ? 1.05 : 1 }}
+            {/* Background decoration — matches About / Experience */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div
+                    className={`absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full blur-3xl ${
+                        darkMode ? "bg-orange-500/10" : "bg-orange-300/20"
+                    }`}
                 />
-                {/* Gradient overlay */}
-                <div className={`absolute inset-0 bg-gradient-to-t ${darkMode
-                    ? 'from-gray-900/90 via-gray-900/40 to-transparent'
-                    : 'from-white/90 via-white/40 to-transparent'
-                  }`} />
+                <div
+                    className={`absolute -bottom-32 -left-32 w-[28rem] h-[28rem] rounded-full blur-3xl ${
+                        darkMode ? "bg-indigo-500/10" : "bg-indigo-300/20"
+                    }`}
+                />
+                <GridBackground darkMode={darkMode} />
+            </div>
 
-                {/* Live preview button on hover */}
-                {project.live && (
-                  <motion.a
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: hoveredProject === index ? 1 : 0, y: hoveredProject === index ? 0 : 20 }}
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`absolute bottom-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg font-medium bg-orange-500 hover:bg-orange-600 text-white transition-all shadow-lg`}
-                  >
-                    View Live Demo
-                  </motion.a>
-                )}
-              </div>
-
-              {/* Project content */}
-              <div className="p-6 md:p-8">
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className={`text-xl md:text-2xl font-bold ${darkMode ? 'text-orange-300' : 'text-orange-900'
-                    }`}>
-                    {project.title}
-                  </h3>
-                  <div className="flex gap-3">
-                    {project.github && (
-                      <motion.a
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`p-2 rounded-lg ${darkMode
-                            ? 'bg-gray-700 hover:bg-gray-600 text-orange-300'
-                            : 'bg-orange-100 hover:bg-orange-200 text-orange-700'
-                          } transition-all`}
-                        aria-label="GitHub repository"
-                      >
-                        <FaGithub className="text-lg" />
-                      </motion.a>
-                    )}
-                    {project.live && (
-                      <motion.a
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`p-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white transition-all`}
-                        aria-label="Live demo"
-                      >
-                        <FaExternalLinkAlt className="text-lg" />
-                      </motion.a>
-                    )}
-                  </div>
-                </div>
-
-                <p className={`mb-6 text-sm md:text-base leading-relaxed ${darkMode ? 'text-gray-300' : 'text-gray-700'
-                  }`}>
-                  {project.description}
-                </p>
-
-                {/* Technologies with icons */}
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.technologies.map((tech, i) => (
-                    <motion.span
-                      key={i}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: i * 0.05 }}
-                      viewport={{ once: true }}
-                      whileHover={{ y: -2, scale: 1.05 }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs md:text-sm ${darkMode
-                          ? 'bg-orange-900/40 text-orange-300 border border-orange-800/50'
-                          : 'bg-orange-100 text-orange-800 border border-orange-200'
+            <div className="max-w-6xl mx-auto relative z-10">
+                {/* Eyebrow */}
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4 }}
+                    className="flex items-center gap-3 mb-4"
+                >
+                    <span
+                        className={`inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.25em] ${
+                            darkMode ? "text-orange-400" : "text-orange-600"
                         }`}
                     >
-                      {techIcons[tech] && (
-                        <span className="text-sm">
-                          {techIcons[tech]}
-                        </span>
-                      )}
-                      {tech}
-                    </motion.span>
-                  ))}
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                        {"// selected work"}
+                    </span>
+                    <span
+                        className={`flex-1 h-px ${
+                            darkMode ? "bg-zinc-700" : "bg-zinc-200"
+                        }`}
+                    />
+                </motion.div>
+
+                {/* Title */}
+                <motion.h1
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5 }}
+                    className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3 ${
+                        darkMode ? "text-white" : "text-zinc-900"
+                    }`}
+                >
+                    Featured{" "}
+                    <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-indigo-500 bg-clip-text text-transparent">
+                        Projects
+                    </span>
+                </motion.h1>
+
+                <motion.p
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.1 }}
+                    className={`max-w-2xl text-sm sm:text-base mb-10 ${
+                        darkMode ? "text-zinc-400" : "text-zinc-600"
+                    }`}
+                >
+                    A curated collection of products I&apos;ve shipped — from
+                    full-stack web apps to quick-commerce mobile experiences.
+                </motion.p>
+
+                {/* Cards — same grid + Tilt rhythm as Experience */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+                    {filteredProjects.map((project, idx) => (
+                        <Project
+                            key={project.title + idx}
+                            project={project}
+                            darkMode={darkMode}
+                            idx={idx}
+                        />
+                    ))}
                 </div>
 
-                {/* Project stats */}
-                {(project.stats || project.status) && (
-                  <div className={`pt-4 border-t ${darkMode ? 'border-gray-700' : 'border-orange-100'
-                    }`}>
-                    <div className="flex flex-wrap gap-4">
-                      {project.stats && (
-                        <span className={`text-sm ${darkMode ? 'text-orange-300' : 'text-orange-600'}`}>
-                          {project.stats}
-                        </span>
-                      )}
-                      {project.status && (
-                        <span className={`text-sm font-medium px-3 py-1 rounded-full ${project.status === 'Completed'
-                            ? darkMode
-                              ? 'bg-orange-900/30 text-orange-300'
-                              : 'bg-orange-100 text-orange-700'
-                            : darkMode
-                              ? 'bg-orange-900/30 text-orange-300'
-                              : 'bg-orange-100 text-orange-700'
-                          }`}>
-                          {project.status}
-                        </span>
-                      )}
+                {/* Bottom CTA card — mirrors Experience "Open to opportunities" */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    className={`mt-16 text-center rounded-2xl p-6 sm:p-8 border ${
+                        darkMode
+                            ? "bg-zinc-800/50 border-zinc-700"
+                            : "bg-white border-zinc-200"
+                    }`}
+                >
+                    <div
+                        className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-widest mb-3 ${
+                            darkMode
+                                ? "bg-orange-500/15 text-orange-300 border border-orange-500/30"
+                                : "bg-orange-50 text-orange-700 border border-orange-200"
+                        }`}
+                    >
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                        More on GitHub
                     </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Hover effect border */}
-              <div className={`absolute inset-0 rounded-2xl border-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none border-orange-400/30`} />
-            </motion.article>
-          ))}
-        </motion.div>
-
-        {/* Empty state for filtered results */}
-        {filteredProjects.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-16"
-          >
-            <div className={`text-6xl mb-4 ${darkMode ? 'text-gray-700' : 'text-gray-300'}`}>
-              🚀
+                    <h3
+                        className={`text-xl sm:text-2xl font-bold mb-2 ${
+                            darkMode ? "text-white" : "text-zinc-900"
+                        }`}
+                    >
+                        Want to see the rest?
+                    </h3>
+                    <p
+                        className={`text-sm sm:text-base mb-5 max-w-xl mx-auto ${
+                            darkMode ? "text-zinc-400" : "text-zinc-600"
+                        }`}
+                    >
+                        These are the highlights — there&apos;s more in the
+                        repos, including smaller experiments and contributions.
+                    </p>
+                    <a
+                        href="https://github.com/prabhanjansp"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white text-sm font-semibold shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 hover:scale-[1.03] transition-all"
+                    >
+                        Visit my GitHub
+                        <ArrowForwardIcon sx={{ fontSize: 16 }} />
+                    </a>
+                </motion.div>
             </div>
-            <h3 className={`text-xl md:text-2xl font-bold mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'
-              }`}>
-              No projects found
-            </h3>
-            <p className={`${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              Try selecting a different technology filter
-            </p>
-          </motion.div>
-        )}
-
-        {/* View more indicator for many projects */}
-        {filteredProjects.length > 6 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            viewport={{ once: true }}
-            className="text-center mt-12"
-          >
-            <div className={`inline-flex items-center gap-2 px-6 py-3 rounded-full ${darkMode
-                ? 'bg-gray-800 text-orange-300'
-                : 'bg-orange-100 text-orange-700'
-              }`}>
-              <span className="text-sm font-medium">
-                Scroll to view more projects
-              </span>
-              <motion.div
-                animate={{ y: [0, 5, 0] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
-                className={`text-lg text-orange-500`}
-              >
-                ↓
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </div>
-    </motion.section>
-  );
+        </section>
+    );
 };
+
 Projects.propTypes = {
-  darkMode: PropTypes.bool.isRequired,
-  id: PropTypes.string.isRequired,
+    darkMode: PropTypes.bool.isRequired,
+    id: PropTypes.string.isRequired,
 };
 
 export default Projects;

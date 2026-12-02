@@ -6,23 +6,19 @@ import {
   FaLinkedin,
   FaGithub,
   FaInstagram,
-  FaPhone,
+  // FaPhone,
   FaMapMarkerAlt,
-  FaPaperPlane,
   FaCheckCircle,
-  FaClock,
-  FaUser,
   FaComment,
   FaExclamationCircle,
   FaSpinner,
   FaCheck,
   FaTimes,
+  FaArrowRight,
 } from "react-icons/fa";
 import { db } from "../../firebase";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
-import Lottie from "lottie-react";
-import sent from "../assets/animations/sent.json";
-import emailAnimation from "../assets/animations/emailAnimation.json";
+import GridBackground from "./GridBackground";
 
 const Contact = ({ darkMode, id }) => {
   const [formData, setFormData] = useState({
@@ -34,124 +30,83 @@ const Contact = ({ darkMode, id }) => {
 
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
-  const [status, setStatus] = useState(""); // '', 'sending', 'success', 'error'
+  const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formSubmitted, setFormSubmitted] = useState(false);
 
-  // Validation rules - moved outside render cycle
+  // Validation rules
   const validationRules = {
     name: (value) => {
       if (!value.trim()) return "Name is required";
-      if (value.length < 2) return "Name must be at least 2 characters";
-      if (value.length > 50) return "Name must be less than 50 characters";
-      if (!/^[a-zA-Z\s]*$/.test(value))
-        return "Name can only contain letters and spaces";
+      if (value.length < 2) return "Too short";
       return null;
     },
     email: (value) => {
       if (!value) return "Email is required";
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(value)) return "Please enter a valid email address";
+      if (!emailRegex.test(value)) return "Invalid email";
       return null;
     },
     subject: (value) => {
       if (!value.trim()) return "Subject is required";
-      if (value.length < 5) return "Subject must be at least 5 characters";
-      if (value.length > 100) return "Subject must be less than 100 characters";
+      if (value.length < 3) return "Too short";
       return null;
     },
     message: (value) => {
       if (!value.trim()) return "Message is required";
-      if (value.length < 10) return "Message must be at least 10 characters";
-      if (value.length > 1000)
-        return "Message must be less than 1000 characters";
+      if (value.length < 10) return "Min 10 characters";
       return null;
     },
   };
 
-  // Validate single field
   const validateField = (name, value) => {
     const error = validationRules[name](value);
-    setErrors((prev) => ({
-      ...prev,
-      [name]: error,
-    }));
-  };
-
-  // Validate entire form
-  const validateForm = () => {
-    const newErrors = {};
-    Object.keys(formData).forEach((key) => {
-      const error = validationRules[key](formData[key]);
-      if (error) newErrors[key] = error;
-    });
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    setErrors((prev) => ({ ...prev, [name]: error }));
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    // Validate field if it's been touched
-    if (touched[name]) {
-      validateField(name, value);
-    }
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (touched[name]) validateField(name, value);
   };
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    setTouched((prev) => ({
-      ...prev,
-      [name]: true,
-    }));
+    setTouched((prev) => ({ ...prev, [name]: true }));
     validateField(name, formData[name]);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Mark all fields as touched
     const allTouched = {};
-    Object.keys(formData).forEach((key) => {
-      allTouched[key] = true;
-    });
+    Object.keys(formData).forEach((key) => (allTouched[key] = true));
     setTouched(allTouched);
 
-    // Validate form
-    if (!validateForm()) {
-      return;
-    }
+    const isValid = Object.keys(validationRules).every((key) => {
+      const error = validationRules[key](formData[key]);
+      if (error) setErrors((prev) => ({ ...prev, [key]: error }));
+      return !error;
+    });
+
+    if (!isValid) return;
 
     setStatus("sending");
     setIsSubmitting(true);
-    setFormSubmitted(true);
 
     try {
       await addDoc(collection(db, "contactSubmissions"), {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        subject: formData.subject.trim(),
-        message: formData.message.trim(),
+        ...formData,
         submittedAt: Timestamp.now(),
         read: false,
       });
-
       setStatus("success");
       setFormData({ name: "", email: "", subject: "", message: "" });
       setErrors({});
       setTouched({});
-
       setTimeout(() => {
         setStatus("");
-        setFormSubmitted(false);
         setIsSubmitting(false);
-      }, 5000);
-    } catch (error) {
-      console.error("Error submitting form: ", error);
+      }, 4000);
+    } catch {
       setStatus("error");
       setTimeout(() => {
         setStatus("");
@@ -160,794 +115,574 @@ const Contact = ({ darkMode, id }) => {
     }
   };
 
-  // Use useMemo for character counts to prevent unnecessary re-renders
-  const characterCounts = useMemo(
-    () => ({
-      name: { current: formData.name.length, max: 50 },
-      subject: { current: formData.subject.length, max: 100 },
-      message: { current: formData.message.length, max: 1000 },
-    }),
-    [formData.name, formData.subject, formData.message]
-  );
-
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-      },
-    },
-  };
-
-  const contactInfo = [
-    {
-      icon: <FaEnvelope className="text-2xl" />,
-      title: "Email",
-      value: "puranikchetan97@gmail.com",
-      action: "mailto:puranikchetan97@gmail.com",
-      color: darkMode ? "text-red-400" : "text-red-600",
-      bgColor: darkMode ? "bg-red-500/10" : "bg-red-100",
-      gradient: "from-red-500 to-pink-500",
-    },
-    {
-      icon: <FaPhone className="text-2xl" />,
-      title: "Phone",
-      value: "+91 9876543210",
-      action: "tel:+919876543210",
-      color: darkMode ? "text-blue-400" : "text-blue-600",
-      bgColor: darkMode ? "bg-blue-500/10" : "bg-blue-100",
-      gradient: "from-blue-500 to-cyan-500",
-    },
-    {
-      icon: <FaMapMarkerAlt className="text-2xl" />,
-      title: "Location",
-      value: "Bengaluru, Karnataka",
-      action: "#",
-      color: darkMode ? "text-orange-400" : "text-orange-600",
-      bgColor: darkMode ? "bg-orange-500/10" : "bg-orange-100",
-      gradient: "from-orange-500 to-amber-500",
-    },
-  ];
-
-  const socialLinks = [
-    {
-      icon: <FaLinkedin />,
-      url: "https://www.linkedin.com/in/prabhanjanpuranik/",
-      color: darkMode
-        ? "bg-gradient-to-br from-blue-600 to-blue-800"
-        : "bg-gradient-to-br from-blue-500 to-blue-700",
-      hoverColor: darkMode
-        ? "hover:from-blue-700 hover:to-blue-900"
-        : "hover:from-blue-600 hover:to-blue-800",
-      name: "LinkedIn",
-    },
-    {
-      icon: <FaGithub />,
-      url: "https://github.com/prabhanjansp",
-      color: darkMode
-        ? "bg-gradient-to-br from-gray-800 to-gray-900"
-        : "bg-gradient-to-br from-gray-700 to-gray-900",
-      hoverColor: darkMode
-        ? "hover:from-gray-900 hover:to-black"
-        : "hover:from-gray-800 hover:to-black",
-      name: "GitHub",
-    },
-    {
-      icon: <FaInstagram />,
-      url: "https://instagram.com/notprabhanjan/",
-      color: darkMode
-        ? "bg-gradient-to-br from-pink-600 via-purple-600 to-red-600"
-        : "bg-gradient-to-br from-pink-500 via-purple-500 to-red-500",
-      hoverColor: darkMode
-        ? "hover:from-pink-700 hover:via-purple-700 hover:to-red-700"
-        : "hover:from-pink-600 hover:via-purple-600 hover:to-red-600",
-      name: "Instagram",
-    },
-  ];
-
-  // Check if form is valid for button enable/disable
   const isFormValid = useMemo(() => {
     return Object.keys(validationRules).every((key) => {
       const error = validationRules[key](formData[key]);
       return !error;
     });
-  }, [formData, validationRules]);
+  }, [formData]);
+
+  const contactInfo = [
+    { 
+      icon: <FaEnvelope />, 
+      label: "Email", 
+      value: "puranikchetan97@gmail.com", 
+      href: "mailto:puranikchetan97@gmail.com" 
+    },
+    // { 
+    //   icon: <FaPhone />, 
+    //   label: "Phone", 
+    //   value: "+91 9876543210", 
+    //   href: "tel:+919876543210" 
+    // },
+    { 
+      icon: <FaMapMarkerAlt />, 
+      label: "Location", 
+      value: "Bengaluru, India", 
+      href: "#" 
+    },
+  ];
+
+  const socialLinks = [
+    { icon: <FaLinkedin />, href: "https://www.linkedin.com/in/prabhanjanpuranik/", label: "LinkedIn" },
+    { icon: <FaGithub />, href: "https://github.com/prabhanjansp", label: "GitHub" },
+    { icon: <FaInstagram />, href: "https://instagram.com/notprabhanjan/", label: "Instagram" },
+  ];
 
   return (
     <motion.section
       id={id}
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.8 }}
+      transition={{ duration: 0.6 }}
       viewport={{ once: true }}
-      className={`relative min-h-screen pt-20 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden ${darkMode ? "bg-black-900" : "bg-gray-50"
-        }`}
+      className={`relative min-h-screen py-16 sm:py-20 px-4 sm:px-6 lg:px-8 overflow-hidden ${
+        darkMode ? "bg-zinc-900" : "bg-zinc-50"
+      }`}
     >
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Header Section */}
+      {/* Background Decoration — matches Education styling */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div
+          className={`absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full blur-3xl ${
+            darkMode ? "bg-orange-500/10" : "bg-orange-300/20"
+          }`}
+        />
+        <div
+          className={`absolute -bottom-32 -left-32 w-[28rem] h-[28rem] rounded-full blur-3xl ${
+            darkMode ? "bg-indigo-500/10" : "bg-indigo-300/20"
+          }`}
+        />
+        <GridBackground darkMode={darkMode} />
+      </div>
+
+      <div className="max-w-6xl mx-auto relative z-10">
+        {/* Eyebrow — matches Education header style */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="text-center mb-12 md:mb-16"
+          transition={{ duration: 0.4 }}
+          className="flex items-center gap-3 mb-4"
         >
-          <div className="inline-block relative mb-4">
-            <h1
-              className={`text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 ${darkMode ? "text-gray-100" : "text-gray-900"
-                }`}
-            >
-              {`Let's`}{" "}
-              <span
-                className={`bg-clip-text text-transparent bg-gradient-to-r from-orange-500 via-orange-600 to-orange-500`}
-              >
-                Connect
-              </span>
-            </h1>
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className={`h-1 rounded-full bg-gradient-to-r from-orange-500 to-orange-600`}
-            />
-          </div>
-          <p className={`mt-4 text-lg md:text-xl max-w-3xl mx-auto ${darkMode ? "text-gray-300" : "text-gray-600"
-            }`}>
-            {`Have a project in mind or want to collaborate? I'd love to hear from you!`}
-          </p>
+          <span
+            className={`inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.25em] ${
+              darkMode ? "text-orange-400" : "text-orange-600"
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+            {"// get in touch"}
+          </span>
+          <span
+            className={`flex-1 h-px ${
+              darkMode ? "bg-zinc-700" : "bg-zinc-200"
+            }`}
+          />
         </motion.div>
 
-        <div className="flex flex-col lg:flex-row gap-6 md:gap-8 lg:gap-12">
-          {/* Contact Information Section */}
+        {/* Title — with gradient like Education */}
+        <motion.h1
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3 ${
+            darkMode ? "text-white" : "text-zinc-900"
+          }`}
+        >
+          Let&apos;s{" "}
+          <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-indigo-500 bg-clip-text text-transparent">
+            Connect
+          </span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className={`max-w-2xl text-sm sm:text-base mb-12 ${
+            darkMode ? "text-zinc-400" : "text-zinc-600"
+          }`}
+        >
+          Have a project in mind? Let&apos;s collaborate and build something
+          amazing together.
+        </motion.p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {/* Contact Info - Left Side */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="lg:w-2/5"
+            transition={{ duration: 0.4 }}
+            className="lg:col-span-2"
           >
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              className={`rounded-2xl md:rounded-3xl backdrop-blur-sm border p-6 md:p-8 ${darkMode
-                ? "bg-gray-800/60 border-orange-800/30"
-                : "bg-white/80 border-orange-200"
-                }`}
+            <div
+              className={`relative h-full rounded-2xl overflow-hidden border backdrop-blur-sm transition-all duration-300 ${
+                darkMode
+                  ? "bg-zinc-800/80 border-zinc-700 hover:border-orange-500/50"
+                  : "bg-white border-zinc-200 hover:border-orange-400"
+              } shadow-md hover:shadow-2xl`}
             >
-              <motion.h3
-                variants={itemVariants}
-                className={`text-xl md:text-2xl font-bold mb-6 md:mb-8 flex items-center ${darkMode ? "text-orange-300" : "text-orange-800"
+              {/* Hover gradient sheen */}
+              <div
+                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-orange-500 to-rose-500"
+                style={{
+                  filter: "blur(40px)",
+                  opacity: 0.08,
+                }}
+              />
+
+              <div className="relative p-5 sm:p-6 flex flex-col h-full">
+                <h3
+                  className={`text-base sm:text-lg font-bold mb-5 flex items-center gap-2 ${
+                    darkMode ? "text-orange-400" : "text-orange-600"
                   }`}
-              >
-                <div
-                  className={`p-2 md:p-3 rounded-lg mr-3 ${darkMode ? "bg-orange-900/40" : "bg-orange-100"
-                    }`}
                 >
-                  <FaUser
-                    className={`${darkMode ? "text-orange-400" : "text-orange-600"
-                      }`}
-                  />
-                </div>
-                Contact Information
-              </motion.h3>
+                  <span className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.25em]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                    Contact Info
+                  </span>
+                </h3>
 
-              {/* Contact Details */}
-              <div className="space-y-4 md:space-y-6 mb-8 md:mb-10">
-                {contactInfo.map((info, index) => (
-                  <motion.a
-                    key={index}
-                    variants={itemVariants}
-                    href={info.action}
-                    whileHover={{ x: 8, scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl md:rounded-xl transition-all group ${info.bgColor}`}
-                  >
-                    <div
-                      className={`p-2 md:p-3 rounded-lg md:rounded-lg transition-transform group-hover:scale-110 ${info.bgColor}`}
-                    >
-                      <span
-                        className={`${info.color} group-hover:scale-110 transition-transform`}
-                        aria-label={info.title}
-                      >
-                        {info.icon}
-                      </span>
-                    </div>
-                    <div className="flex-1">
-                      <div
-                        className={`font-bold text-sm md:text-base ${darkMode ? "text-gray-200" : "text-gray-800"
-                          }`}
-                      >
-                        {info.title}
-                      </div>
-                      <div
-                        className={`text-xs md:text-sm ${darkMode ? "text-gray-400" : "text-gray-600"
-                          }`}
-                      >
-                        {info.value}
-                      </div>
-                    </div>
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0 }}
-                      whileHover={{ opacity: 1, scale: 1 }}
-                      className={`h-2 w-2 rounded-full bg-gradient-to-r ${info.gradient}`}
-                    />
-                  </motion.a>
-                ))}
-              </div>
-
-              {/* Social Links */}
-              <motion.div variants={itemVariants}>
-                <h4
-                  className={`text-lg md:text-xl font-bold mb-4 md:mb-6 ${darkMode ? "text-orange-300" : "text-orange-800"
-                    }`}
-                >
-                  Connect With Me
-                </h4>
-                <div className="flex flex-wrap gap-3 md:gap-4">
-                  {socialLinks.map((social, index) => (
+                {/* Contact Items */}
+                <div className="space-y-2.5 mb-6">
+                  {contactInfo.map((item, idx) => (
                     <motion.a
-                      key={index}
-                      variants={itemVariants}
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ y: -5, scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                      className={`relative group flex flex-col items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-xl md:rounded-2xl text-white text-xl md:text-2xl ${social.color} ${social.hoverColor} shadow-lg transition-all`}
-                      aria-label={social.name}
+                      key={idx}
+                      href={item.href}
+                      whileHover={{ x: 4 }}
+                      className={`flex items-center gap-3 p-3 rounded-xl transition-all ${
+                        darkMode
+                          ? "hover:bg-zinc-700/50"
+                          : "hover:bg-orange-50"
+                      }`}
                     >
-                      <span className="relative z-10" aria-label={social.name}>{social.icon}</span>
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        whileHover={{ scale: 1 }}
-                        className="absolute inset-0 bg-white/20 rounded-xl md:rounded-2xl"
-                      />
-                      <span
-                        className={`absolute -bottom-7 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity ${darkMode ? "text-gray-300" : "text-gray-700"
-                          }`}
+                      <div
+                        className={`p-2 rounded-lg ${
+                          darkMode
+                            ? "bg-orange-900/30 text-orange-400"
+                            : "bg-orange-100 text-orange-600"
+                        }`}
                       >
-                        {social.name}
-                      </span>
+                        {item.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div
+                          className={`text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                            darkMode ? "text-zinc-400" : "text-zinc-500"
+                          }`}
+                        >
+                          {item.label}
+                        </div>
+                        <div
+                          className={`text-sm truncate font-mono ${
+                            darkMode ? "text-zinc-200" : "text-zinc-800"
+                          }`}
+                        >
+                          {item.value}
+                        </div>
+                      </div>
                     </motion.a>
                   ))}
                 </div>
-              </motion.div>
 
-              {/* Response Time */}
-              <motion.div
-                variants={itemVariants}
-                className={`mt-8 md:mt-12 p-4 md:p-6 rounded-xl ${darkMode ? "bg-gray-800/40" : "bg-orange-50/50"
-                  }`}
-              >
-                <div className="flex items-center gap-3 mb-2 md:mb-3">
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{
-                      duration: 20,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                  >
-                    <FaClock
-                      className={`text-lg md:text-xl ${darkMode ? "text-orange-400" : "text-orange-600"
-                        }`}
-                    />
-                  </motion.div>
-                  <h5
-                    className={`font-bold text-sm md:text-base ${darkMode ? "text-orange-300" : "text-orange-800"
-                      }`}
-                  >
-                    Response Time
-                  </h5>
-                </div>
-                <p
-                  className={`text-xs md:text-sm ${darkMode ? "text-gray-300" : "text-gray-600"
+                {/* Social Links */}
+                <div className="mb-6">
+                  <h4
+                    className={`text-[10px] font-mono font-semibold uppercase tracking-wider mb-3 ${
+                      darkMode ? "text-zinc-400" : "text-zinc-500"
                     }`}
-                >
-                  I typically respond within 24 hours. For urgent inquiries,
-                  please call or email directly.
-                </p>
-              </motion.div>
-            </motion.div>
+                  >
+                    Connect Socially
+                  </h4>
+                  <div className="flex gap-2">
+                    {socialLinks.map((social, idx) => (
+                      <motion.a
+                        key={idx}
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        whileHover={{ y: -3, scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className={`p-2.5 rounded-xl transition-all ${
+                          darkMode
+                            ? "bg-zinc-700/50 hover:bg-zinc-600 text-orange-400"
+                            : "bg-orange-50 hover:bg-orange-100 text-orange-600"
+                        }`}
+                        aria-label={social.label}
+                      >
+                        {social.icon}
+                      </motion.a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Response Time — pinned to bottom */}
+                <div className="mt-auto pt-4 border-t border-zinc-700/40 dark:border-zinc-700/40">
+                  <div
+                    className={`p-3 rounded-xl ${
+                      darkMode ? "bg-zinc-700/30" : "bg-orange-50/50"
+                    }`}
+                  >
+                    <p
+                      className={`text-xs font-mono ${
+                        darkMode ? "text-zinc-400" : "text-zinc-600"
+                      }`}
+                    >
+                      ⚡ Usually responds within 24 hours
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </motion.div>
 
-          {/* Message Form Section */}
+          {/* Form - Right Side */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="lg:w-3/5"
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="lg:col-span-3"
           >
             <div
-              className={`rounded-2xl md:rounded-3xl backdrop-blur-sm border p-6 md:p-8 ${darkMode
-                ? "bg-gray-800/60 border-orange-800/30"
-                : "bg-white/80 border-orange-200"
-                }`}
+              className={`relative rounded-2xl overflow-hidden border backdrop-blur-sm transition-all duration-300 ${
+                darkMode
+                  ? "bg-zinc-800/80 border-zinc-700 hover:border-orange-500/50"
+                  : "bg-white border-zinc-200 hover:border-orange-400"
+              } shadow-md hover:shadow-2xl`}
             >
-              <div className="flex items-center justify-between mb-6 md:mb-8">
-                <h3
-                  className={`text-xl md:text-2xl font-bold flex items-center ${darkMode ? "text-orange-300" : "text-orange-800"
+              {/* Hover gradient sheen */}
+              <div
+                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-orange-500 to-rose-500"
+                style={{
+                  filter: "blur(40px)",
+                  opacity: 0.08,
+                }}
+              />
+
+              <div className="relative p-5 sm:p-6">
+                <div className="flex items-center gap-2 mb-5">
+                  <FaComment
+                    className={darkMode ? "text-orange-400" : "text-orange-600"}
+                  />
+                  <h3
+                    className={`text-base sm:text-lg font-bold flex items-center gap-2 ${
+                      darkMode ? "text-orange-400" : "text-orange-600"
                     }`}
-                >
-                  <div
-                    className={`p-2 md:p-3 rounded-lg mr-3 ${darkMode ? "bg-orange-900/40" : "bg-orange-100"
-                      }`}
                   >
-                    <FaComment
-                      className={`${darkMode ? "text-orange-400" : "text-orange-600"
-                        }`}
-                    />
-                  </div>
-                  Send a Message
-                </h3>
-                <motion.div
-                  animate={{ scale: formSubmitted ? [1, 1.2, 1] : 1 }}
-                  transition={{ duration: 0.3 }}
-                  className={`text-xs px-3 py-1 rounded-full ${darkMode
-                    ? formSubmitted
-                      ? "bg-orange-900/30 text-orange-400"
-                      : "bg-orange-900/30 text-orange-400"
-                    : formSubmitted
-                      ? "bg-orange-100 text-orange-700"
-                      : "bg-orange-100 text-orange-700"
-                    }`}
-                >
-                  {formSubmitted ? "Form Submitted" : "Required *"}
-                </motion.div>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                  {/* Name Field */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1 md:mb-2">
-                      <label
-                        htmlFor="name"
-                        className={`block font-medium text-sm md:text-base ${darkMode ? "text-orange-300" : "text-orange-800"
-                          }`}
-                      >
-                        Your Name *
-                      </label>
-                      <div
-                        className={`text-xs ${characterCounts.name.current >
-                          characterCounts.name.max * 0.8
-                          ? "text-red-500"
-                          : darkMode
-                            ? "text-gray-500"
-                            : "text-gray-400"
-                          }`}
-                      >
-                        {characterCounts.name.current}/
-                        {characterCounts.name.max}
-                      </div>
-                    </div>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        required
-                        maxLength={characterCounts.name.max}
-                        className={`w-full px-4 py-3 rounded-xl md:rounded-xl border-2 ${errors.name
-                          ? darkMode
-                            ? "border-red-500/50 bg-red-900/20"
-                            : "border-red-500 bg-red-50"
-                          : darkMode
-                            ? "bg-gray-800/40 border-orange-800/30 focus:border-orange-400"
-                            : "bg-white border-orange-200 focus:border-orange-500"
-                          } outline-none transition-all text-sm md:text-base`}
-                        placeholder="Enter your full name"
-                      />
-                      {touched.name && !errors.name && formData.name && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        >
-                          <FaCheck className="text-green-500" />
-                        </motion.div>
-                      )}
-                      {errors.name && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        >
-                          <FaExclamationCircle className="text-red-500" />
-                        </motion.div>
-                      )}
-                    </div>
-                    {touched.name && errors.name && (
-                      <motion.p
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        className={`text-xs mt-1 md:mt-2 flex items-center gap-1 ${darkMode ? "text-red-400" : "text-red-600"
-                          }`}
-                      >
-                        <FaExclamationCircle />
-                        {errors.name}
-                      </motion.p>
-                    )}
-                  </div>
-
-                  {/* Email Field */}
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className={`block mb-1 md:mb-2 font-medium text-sm md:text-base ${darkMode ? "text-orange-300" : "text-orange-800"
-                        }`}
-                    >
-                      Email Address *
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        required
-                        className={`w-full px-4 py-3 rounded-xl md:rounded-xl border-2 ${errors.email
-                          ? darkMode
-                            ? "border-red-500/50 bg-red-900/20"
-                            : "border-red-500 bg-red-50"
-                          : darkMode
-                            ? "bg-gray-800/40 border-orange-800/30 focus:border-orange-400"
-                            : "bg-white border-orange-200 focus:border-orange-500"
-                          } outline-none transition-all text-sm md:text-base`}
-                        placeholder="your.email@example.com"
-                      />
-                      {touched.email && !errors.email && formData.email && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        >
-                          <FaCheck className="text-green-500" />
-                        </motion.div>
-                      )}
-                      {errors.email && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        >
-                          <FaExclamationCircle className="text-red-500" />
-                        </motion.div>
-                      )}
-                    </div>
-                    {touched.email && errors.email && (
-                      <motion.p
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        className={`text-xs mt-1 md:mt-2 flex items-center gap-1 ${darkMode ? "text-red-400" : "text-red-600"
-                          }`}
-                      >
-                        <FaExclamationCircle />
-                        {errors.email}
-                      </motion.p>
-                    )}
-                  </div>
+                    <span className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.25em]">
+                      Send Message
+                    </span>
+                  </h3>
                 </div>
 
-                {/* Subject Field */}
-                <div>
-                  <div className="flex items-center justify-between mb-1 md:mb-2">
-                    <label
-                      htmlFor="subject"
-                      className={`block font-medium text-sm md:text-base ${darkMode ? "text-orange-300" : "text-orange-800"
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Name & Email */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        className={`block text-[10px] font-mono font-semibold uppercase tracking-wider mb-1.5 ${
+                          darkMode ? "text-zinc-300" : "text-zinc-700"
                         }`}
+                      >
+                        Name *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          className={`w-full px-3 py-2.5 rounded-lg text-sm font-mono border transition-all ${
+                            errors.name && touched.name
+                              ? darkMode
+                                ? "border-red-500 bg-red-900/20"
+                                : "border-red-500 bg-red-50"
+                              : darkMode
+                                ? "bg-zinc-700/50 border-zinc-600 focus:border-orange-500"
+                                : "bg-white border-zinc-200 focus:border-orange-500"
+                          } outline-none`}
+                          placeholder="Your name"
+                        />
+                        {touched.name && !errors.name && formData.name && (
+                          <FaCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 text-xs" />
+                        )}
+                      </div>
+                      {touched.name && errors.name && (
+                        <p
+                          className={`text-[10px] font-mono mt-1 flex items-center gap-1 ${
+                            darkMode ? "text-red-400" : "text-red-500"
+                          }`}
+                        >
+                          <FaExclamationCircle className="text-[10px]" />
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        className={`block text-[10px] font-mono font-semibold uppercase tracking-wider mb-1.5 ${
+                          darkMode ? "text-zinc-300" : "text-zinc-700"
+                        }`}
+                      >
+                        Email *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          className={`w-full px-3 py-2.5 rounded-lg text-sm font-mono border transition-all ${
+                            errors.email && touched.email
+                              ? darkMode
+                                ? "border-red-500 bg-red-900/20"
+                                : "border-red-500 bg-red-50"
+                              : darkMode
+                                ? "bg-zinc-700/50 border-zinc-600 focus:border-orange-500"
+                                : "bg-white border-zinc-200 focus:border-orange-500"
+                          } outline-none`}
+                          placeholder="your@email.com"
+                        />
+                        {touched.email && !errors.email && formData.email && (
+                          <FaCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 text-xs" />
+                        )}
+                      </div>
+                      {touched.email && errors.email && (
+                        <p
+                          className={`text-[10px] font-mono mt-1 flex items-center gap-1 ${
+                            darkMode ? "text-red-400" : "text-red-500"
+                          }`}
+                        >
+                          <FaExclamationCircle className="text-[10px]" />
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Subject */}
+                  <div>
+                    <label
+                      className={`block text-[10px] font-mono font-semibold uppercase tracking-wider mb-1.5 ${
+                        darkMode ? "text-zinc-300" : "text-zinc-700"
+                      }`}
                     >
                       Subject *
                     </label>
-                    <div
-                      className={`text-xs ${characterCounts.subject.current >
-                        characterCounts.subject.max * 0.8
-                        ? "text-red-500"
-                        : darkMode
-                          ? "text-gray-500"
-                          : "text-gray-400"
-                        }`}
-                    >
-                      {characterCounts.subject.current}/
-                      {characterCounts.subject.max}
+                    <div className="relative">
+                      <input
+                        type="text"
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        className={`w-full px-3 py-2.5 rounded-lg text-sm font-mono border transition-all ${
+                          errors.subject && touched.subject
+                            ? darkMode
+                              ? "border-red-500 bg-red-900/20"
+                              : "border-red-500 bg-red-50"
+                            : darkMode
+                              ? "bg-zinc-700/50 border-zinc-600 focus:border-orange-500"
+                              : "bg-white border-zinc-200 focus:border-orange-500"
+                        } outline-none`}
+                        placeholder="What's this about?"
+                      />
+                      {touched.subject && !errors.subject && formData.subject && (
+                        <FaCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 text-xs" />
+                      )}
                     </div>
-                  </div>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      required
-                      maxLength={characterCounts.subject.max}
-                      className={`w-full px-4 py-3 rounded-xl md:rounded-xl border-2 ${errors.subject
-                        ? darkMode
-                          ? "border-red-500/50 bg-red-900/20"
-                          : "border-red-500 bg-red-50"
-                        : darkMode
-                          ? "bg-gray-800/40 border-orange-800/30 focus:border-orange-400"
-                          : "bg-white border-orange-200 focus:border-orange-500"
-                        } outline-none transition-all text-sm md:text-base`}
-                      placeholder="What is this regarding?"
-                    />
-                    {touched.subject && !errors.subject && formData.subject && (
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                      >
-                        <FaCheck className="text-green-500" />
-                      </motion.div>
-                    )}
-                    {errors.subject && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                      >
-                        <FaExclamationCircle className="text-red-500" />
-                      </motion.div>
-                    )}
-                  </div>
-                  {touched.subject && errors.subject && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      className={`text-xs mt-1 md:mt-2 flex items-center gap-1 ${darkMode ? "text-red-400" : "text-red-600"
+                    {touched.subject && errors.subject && (
+                      <p
+                        className={`text-[10px] font-mono mt-1 flex items-center gap-1 ${
+                          darkMode ? "text-red-400" : "text-red-500"
                         }`}
-                    >
-                      <FaExclamationCircle />
-                      {errors.subject}
-                    </motion.p>
-                  )}
-                </div>
+                      >
+                        <FaExclamationCircle className="text-[10px]" />
+                        {errors.subject}
+                      </p>
+                    )}
+                  </div>
 
-                {/* Message Field */}
-                <div>
-                  <div className="flex items-center justify-between mb-1 md:mb-2">
+                  {/* Message */}
+                  <div>
                     <label
-                      htmlFor="message"
-                      className={`block font-medium text-sm md:text-base ${darkMode ? "text-orange-300" : "text-orange-800"
-                        }`}
+                      className={`block text-[10px] font-mono font-semibold uppercase tracking-wider mb-1.5 ${
+                        darkMode ? "text-zinc-300" : "text-zinc-700"
+                      }`}
                     >
-                      Your Message *
+                      Message *
                     </label>
-                    <div
-                      className={`text-xs ${characterCounts.message.current >
-                        characterCounts.message.max * 0.9
-                        ? "text-red-500"
-                        : characterCounts.message.current >
-                          characterCounts.message.max * 0.7
-                          ? "text-yellow-500"
-                          : darkMode
-                            ? "text-gray-500"
-                            : "text-gray-400"
-                        }`}
-                    >
-                      {characterCounts.message.current}/
-                      {characterCounts.message.max}
-                    </div>
-                  </div>
-                  <div className="relative">
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows="5"
-                      value={formData.message}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      required
-                      maxLength={characterCounts.message.max}
-                      className={`w-full px-4 py-3 rounded-xl md:rounded-xl border-2 resize-none ${errors.message
-                        ? darkMode
-                          ? "border-red-500/50 bg-red-900/20"
-                          : "border-red-500 bg-red-50"
-                        : darkMode
-                          ? "bg-gray-800/40 border-orange-800/30 focus:border-orange-400"
-                          : "bg-white border-orange-200 focus:border-orange-500"
-                        } outline-none transition-all text-sm md:text-base`}
-                      placeholder="Tell me about your project or inquiry..."
-                    />
-                    {touched.message && !errors.message && formData.message && (
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="absolute right-3 top-4"
-                      >
-                        <FaCheck className="text-green-500" />
-                      </motion.div>
-                    )}
-                    {errors.message && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="absolute right-3 top-4"
-                      >
-                        <FaExclamationCircle className="text-red-500" />
-                      </motion.div>
-                    )}
-                  </div>
-                  {touched.message && errors.message && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      className={`text-xs mt-1 md:mt-2 flex items-center gap-1 ${darkMode ? "text-red-400" : "text-red-600"
-                        }`}
-                    >
-                      <FaExclamationCircle />
-                      {errors.message}
-                    </motion.p>
-                  )}
-                </div>
-
-                {/* Status Messages */}
-                {status === "sending" && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className={`flex items-center justify-between p-4 rounded-xl ${darkMode ? "bg-blue-900/20" : "bg-blue-100"
-                      }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`animate-spin rounded-full h-5 w-5 border-2 ${darkMode
-                          ? "border-blue-400 border-t-transparent"
-                          : "border-blue-500 border-t-transparent"
-                          }`}
+                    <div className="relative">
+                      <textarea
+                        name="message"
+                        rows="4"
+                        value={formData.message}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        className={`w-full px-3 py-2.5 rounded-lg text-sm font-mono border resize-none transition-all ${
+                          errors.message && touched.message
+                            ? darkMode
+                              ? "border-red-500 bg-red-900/20"
+                              : "border-red-500 bg-red-50"
+                            : darkMode
+                              ? "bg-zinc-700/50 border-zinc-600 focus:border-orange-500"
+                              : "bg-white border-zinc-200 focus:border-orange-500"
+                        } outline-none`}
+                        placeholder="Tell me about your project..."
                       />
+                      {touched.message && !errors.message && formData.message && (
+                        <FaCheck className="absolute right-3 top-3 text-green-500 text-xs" />
+                      )}
+                    </div>
+                    {touched.message && errors.message && (
+                      <p
+                        className={`text-[10px] font-mono mt-1 flex items-center gap-1 ${
+                          darkMode ? "text-red-400" : "text-red-500"
+                        }`}
+                      >
+                        <FaExclamationCircle className="text-[10px]" />
+                        {errors.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Status Messages */}
+                  {status === "sending" && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className={`flex items-center gap-3 p-3 rounded-lg ${
+                        darkMode ? "bg-orange-900/20" : "bg-blue-50"
+                      }`}
+                    >
+                      <FaSpinner className="animate-spin text-orange-500" />
                       <span
-                        className={`text-sm md:text-base ${darkMode ? "text-blue-300" : "text-blue-600"
-                          }`}
-                      >
-                        Sending your message...
-                      </span>
-                    </div>
-                    <Lottie
-                      animationData={emailAnimation}
-                      loop={true}
-                      className="w-12 h-12"
-                    />
-                  </motion.div>
-                )}
-
-                {status === "success" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`flex flex-col md:flex-row items-center gap-4 p-4 rounded-xl ${darkMode ? "bg-green-900/20" : "bg-green-100"
-                      }`}
-                  >
-                    <div className="flex-shrink-0">
-                      <Lottie
-                        animationData={sent}
-                        loop={false}
-                        className="w-16 h-16 md:w-20 md:h-20"
-                      />
-                    </div>
-                    <div className="flex-1 text-center md:text-left">
-                      <div
-                        className={`flex items-center justify-center md:justify-start gap-2 font-bold text-sm md:text-base ${darkMode ? "text-green-300" : "text-green-600"
-                          }`}
-                      >
-                        <FaCheckCircle />
-                        Message Sent Successfully!
-                      </div>
-                      <p
-                        className={`text-xs md:text-sm mt-1 ${darkMode ? "text-green-200/80" : "text-green-700"
-                          }`}
-                      >
-                        {`   Thank you for reaching out! I'll get back to you within 24 hours.`}
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-
-                {status === "error" && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className={`p-4 rounded-xl flex items-center gap-3 ${darkMode ? "bg-red-900/20" : "bg-red-100"
-                      }`}
-                  >
-                    <FaTimes
-                      className={`text-xl ${darkMode ? "text-red-400" : "text-red-600"
+                        className={`text-sm font-mono ${
+                          darkMode ? "text-orange-300" : "text-blue-600"
                         }`}
-                    />
-                    <div>
-                      <p
-                        className={`text-sm md:text-base ${darkMode ? "text-red-300" : "text-red-600"
-                          }`}
                       >
-                        Something went wrong. Please try again or contact me
-                        directly.
-                      </p>
-                      <p
-                        className={`text-xs mt-1 ${darkMode ? "text-red-400/80" : "text-red-600/80"
-                          }`}
-                      >
-                        Error: Unable to send message. Please check your
-                        connection.
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-
-                <motion.button
-                  whileHover={{
-                    scale: isFormValid ? 1.02 : 1,
-                    boxShadow: isFormValid
-                      ? darkMode
-                        ? "0 10px 25px -5px rgba(249, 115, 22, 0.3)"
-                        : "0 10px 25px -5px rgba(249, 115, 22, 0.3)"
-                      : "none",
-                  }}
-                  whileTap={{ scale: isFormValid ? 0.98 : 1 }}
-                  type="submit"
-                  disabled={isSubmitting || !isFormValid}
-                  className={`w-full py-3 md:py-4 px-6 rounded-xl font-bold text-sm md:text-base flex items-center justify-center gap-3 ${isFormValid && !isSubmitting
-                    ? "bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white"
-                    : darkMode
-                      ? "bg-gray-700 text-gray-400 cursor-not-allowed"
-                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    } transition-all`}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <FaSpinner className="animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <FaPaperPlane className="text-lg md:text-xl" />
-                      Send Message
-                    </>
+                        Sending...
+                      </span>
+                    </motion.div>
                   )}
-                </motion.button>
-              </form>
+
+                  {status === "success" && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className={`flex items-center gap-3 p-3 rounded-lg ${
+                        darkMode ? "bg-green-900/20" : "bg-green-50"
+                      }`}
+                    >
+                      <FaCheckCircle className="text-green-500" />
+                      <div>
+                        <p
+                          className={`text-sm font-medium font-mono ${
+                            darkMode ? "text-green-300" : "text-green-700"
+                          }`}
+                        >
+                          Message sent successfully!
+                        </p>
+                        <p
+                          className={`text-xs font-mono ${
+                            darkMode ? "text-green-300/70" : "text-green-600"
+                          }`}
+                        >
+                          I&apos;ll get back to you within 24 hours.
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {status === "error" && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className={`flex items-center gap-3 p-3 rounded-lg ${
+                        darkMode ? "bg-red-900/20" : "bg-red-50"
+                      }`}
+                    >
+                      <FaTimes
+                        className={darkMode ? "text-red-400" : "text-red-500"}
+                      />
+                      <p
+                        className={`text-sm font-mono ${
+                          darkMode ? "text-red-300" : "text-red-600"
+                        }`}
+                      >
+                        Something went wrong. Please try again.
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {/* Submit Button */}
+                  <motion.button
+                    whileHover={{ scale: isFormValid ? 1.01 : 1 }}
+                    whileTap={{ scale: isFormValid ? 0.98 : 1 }}
+                    type="submit"
+                    disabled={isSubmitting || !isFormValid}
+                    className={`w-full py-3 rounded-lg font-mono font-medium text-sm flex items-center justify-center gap-2 transition-all ${
+                      isFormValid && !isSubmitting
+                        ? darkMode
+                          ? "bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-lg shadow-orange-500/20"
+                          : "bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-lg shadow-orange-500/20"
+                        : darkMode
+                          ? "bg-zinc-700 text-zinc-400 cursor-not-allowed"
+                          : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                    }`}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <FaSpinner className="animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        Send Message
+                        <FaArrowRight className="text-xs" />
+                      </>
+                    )}
+                  </motion.button>
+                </form>
+              </div>
             </div>
 
             {/* Footer */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className={`mt-8 md:mt-12 text-center p-4 md:p-6 rounded-xl md:rounded-2xl backdrop-blur-sm border ${darkMode
-                ? "bg-gray-800/40 border-orange-800/30"
-                : "bg-white/60 border-orange-200"
-                }`}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className={`mt-6 text-center ${
+                darkMode ? "text-zinc-500" : "text-zinc-400"
+              }`}
             >
-              <p
-                className={`text-xs md:text-sm ${darkMode ? "text-gray-400" : "text-gray-600"
-                  }`}
-              >
-                © {new Date().getFullYear()} Prabhanjan Puranik. All rights
-                reserved.
-              </p>
-              <p
-                className={`text-xs mt-2 ${darkMode ? "text-gray-500" : "text-gray-500"
-                  }`}
-              >
-                Built with ❤️ using React, Framer Motion, and Firebase.
+              <p className="text-xs font-mono">
+                © {new Date().getFullYear()} Prabhanjan Puranik
               </p>
             </motion.div>
           </motion.div>

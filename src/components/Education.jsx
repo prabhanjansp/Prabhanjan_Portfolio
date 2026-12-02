@@ -1,277 +1,558 @@
 import PropTypes from "prop-types";
 import { motion } from "framer-motion";
-import {
-  FaCalendarAlt,
-  FaGraduationCap,
-  FaUniversity,
-  FaCertificate,
-  FaMapMarkerAlt,
-  FaBookOpen,
-  FaAward,
-} from "react-icons/fa";
+import { useState } from "react";
+import { TypeAnimation } from "react-type-animation";
 import { educationData, certificationsData } from "../data/EducationData";
+import GridBackground from "./GridBackground";
+import Tilt from "./Tilt";
+
+// MUI Icons
+import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
 
 const Education = ({ darkMode, id }) => {
-  const cardVariants = {
-    offscreen: {
-      y: 50,
-      opacity: 0,
-      scale: 0.95,
-    },
-    onscreen: {
-      y: 0,
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: "spring",
-        bounce: 0.3,
-        duration: 0.8,
-      },
-    },
-  };
+    const [hoveredCard, setHoveredCard] = useState(null);
 
-  return (
-    <motion.section
-      id={id}
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.8 }}
-      viewport={{ once: true }}
-      className={`relative min-h-screen pt-20 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden ${darkMode ? "bg-gray-900" : "bg-gray-50"}`}
-    >
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Header Section */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-12 md:mb-16"
+    return (
+        <section
+            id={id}
+            className={`relative min-h-screen py-16 sm:py-20 px-4 sm:px-6 lg:px-8 overflow-hidden ${
+                darkMode ? "bg-zinc-900" : "bg-zinc-50"
+            }`}
         >
-          <div className="inline-block relative mb-4">
-            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${darkMode ? "text-gray-100" : "text-gray-900"}`}>
-              Education &{" "}
-              <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
-                Certifications
-              </span>
-            </h1>
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="h-1 rounded-full bg-gradient-to-r from-orange-500 to-orange-600"
-            />
-          </div>
-          <p className={`mt-4 text-lg md:text-xl max-w-3xl mx-auto ${darkMode ? "text-gray-300" : "text-gray-600"}`}>
-            My academic foundation and professional certifications that shape my expertise
-          </p>
-        </motion.div>
-
-        {/* Education Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="mb-12 md:mb-16"
-        >
-          {/* Section Header */}
-          <div className="flex items-center gap-3 mb-6 md:mb-8">
-            <div className={`p-2 md:p-3 rounded-lg ${darkMode ? 'bg-orange-900/40 text-orange-400' : 'bg-orange-100 text-orange-600'}`}>
-              <FaGraduationCap className="text-xl md:text-2xl" />
+            {/* Background decoration — matches About / Experience / Projects */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div
+                    className={`absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full blur-3xl ${
+                        darkMode ? "bg-orange-500/10" : "bg-orange-300/20"
+                    }`}
+                />
+                <div
+                    className={`absolute -bottom-32 -left-32 w-[28rem] h-[28rem] rounded-full blur-3xl ${
+                        darkMode ? "bg-indigo-500/10" : "bg-indigo-300/20"
+                    }`}
+                />
+                {/* Faint grid */}
+                <GridBackground darkMode={darkMode} />
             </div>
-            <h2 className={`text-xl md:text-2xl lg:text-3xl font-bold ${darkMode ? 'text-orange-300' : 'text-orange-900'}`}>
-              Academic Background
-            </h2>
-          </div>
 
-          {/* Education Cards */}
-          <div className="grid grid-cols-1 gap-6 md:gap-8">
-            {educationData.map((edu, index) => (
-              <motion.div
-                key={`edu-${index}`}
-                initial="offscreen"
-                whileInView="onscreen"
-                viewport={{ once: true, margin: "-50px" }}
-                variants={cardVariants}
-                whileHover={{ y: -5 }}
-                className={`relative group rounded-2xl md:rounded-3xl overflow-hidden backdrop-blur-sm border transition-all duration-300 ${darkMode
-                  ? 'bg-gray-800/60 border-orange-800/30 hover:border-orange-500/50'
-                  : 'bg-white/80 border-orange-200 hover:border-orange-400'
-                }`}
-              >
-                <div className="p-4 md:p-6 lg:p-8">
-                  <div className="flex flex-col md:flex-row justify-between items-start gap-4 md:gap-6 mb-4 md:mb-6">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
-                        <div className={`p-2 md:p-3 rounded-lg md:rounded-xl ${darkMode ? 'bg-orange-900/40 text-orange-400' : 'bg-orange-100 text-orange-600'}`}>
-                          <FaUniversity className="text-xl md:text-2xl" />
-                        </div>
-                        <div>
-                          <h3 className={`text-lg md:text-xl lg:text-2xl font-bold ${darkMode ? 'text-orange-300' : 'text-orange-900'}`}>
-                            {edu.degree}
-                          </h3>
-                          <p className={`mt-1 text-sm md:text-base ${darkMode ? 'text-orange-400' : 'text-orange-600'}`}>
-                            {edu.institution}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-3 md:gap-4 mt-3 md:mt-4">
-                        <div className={`flex items-center gap-1 md:gap-2 text-xs md:text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-                          <FaMapMarkerAlt />
-                          <span>{edu.location}</span>
-                        </div>
-                        <div className={`flex items-center gap-1 md:gap-2 text-xs md:text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-                          <FaCalendarAlt />
-                          <span>{edu.duration}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={`p-3 md:p-4 rounded-lg md:rounded-xl ${darkMode ? 'bg-gray-800/40' : 'bg-orange-50'}`}>
-                      <FaAward className={`text-2xl md:text-3xl text-orange-500`} />
-                    </div>
-                  </div>
-
-                  {edu.description && (
-                    <p className={`mb-4 md:mb-6 leading-relaxed text-sm md:text-base ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                      {edu.description}
-                    </p>
-                  )}
-
-                  {edu.courses && edu.courses.length > 0 && (
-                    <div className="mt-4 md:mt-6 pt-4 md:pt-6 border-t border-gray-700/30">
-                      <h4 className={`font-bold mb-3 md:mb-4 flex items-center text-sm md:text-base ${darkMode ? 'text-orange-300' : 'text-orange-800'}`}>
-                        <FaBookOpen className="mr-2" />
-                        Key Learnings
-                      </h4>
-                      <div className="flex flex-wrap gap-2 md:gap-3">
-                        {edu.courses.slice(0, 4).map((course, i) => (
-                          <span
-                            key={i}
-                            className={`px-2 md:px-3 py-1 md:py-1.5 rounded-full text-xs md:text-sm font-medium ${darkMode
-                              ? 'bg-orange-900/40 text-orange-300'
-                              : 'bg-orange-100 text-orange-800'
-                            }`}
-                          >
-                            {course}
-                          </span>
-                        ))}
-                        {edu.courses.length > 4 && (
-                          <span className={`px-3 py-1.5 rounded-full text-xs md:text-sm font-medium ${darkMode
-                            ? 'bg-gray-800/60 text-gray-400'
-                            : 'bg-gray-100 text-gray-600'
-                          }`}>
-                            +{edu.courses.length - 4} more
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Certifications Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          viewport={{ once: true }}
-        >
-          {/* Section Header */}
-          <div className="flex items-center gap-3 mb-6 md:mb-8">
-            <div className={`p-2 md:p-3 rounded-lg ${darkMode ? 'bg-orange-900/40 text-orange-400' : 'bg-orange-100 text-orange-600'}`}>
-              <FaCertificate className="text-xl md:text-2xl" />
-            </div>
-            <h2 className={`text-xl md:text-2xl lg:text-3xl font-bold ${darkMode ? 'text-orange-300' : 'text-orange-900'}`}>
-              Professional Certifications
-            </h2>
-          </div>
-
-          {/* Certifications Grid with equal height cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
-            {certificationsData.map((cert, index) => (
-              <motion.div
-                key={`cert-${index}`}
-                initial="offscreen"
-                whileInView="onscreen"
-                viewport={{ once: true, margin: "-50px" }}
-                variants={cardVariants}
-                whileHover={{ y: -5 }}
-                className={`group relative rounded-xl md:rounded-2xl overflow-hidden backdrop-blur-sm border ${darkMode
-                  ? 'bg-gray-800/60 border-orange-800/30 hover:border-orange-500/50'
-                  : 'bg-white/80 border-orange-200 hover:border-orange-400'
-                } shadow-lg flex flex-col h-full`}
-              >
-                <div className={`h-1.5 md:h-2 w-full bg-gradient-to-r from-orange-500 to-orange-600`} />
-                
-                <div className="p-4 md:p-6 flex flex-col flex-grow">
-                  <div className="flex items-start mb-4 md:mb-6">
-                    <div className={`p-2 md:p-3 rounded-lg ${darkMode ? 'bg-orange-900/40' : 'bg-orange-100'} mr-3 md:mr-4 flex-shrink-0`}>
-                      <FaCertificate className={`text-lg md:text-xl text-orange-500`} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className={`font-bold text-base md:text-lg ${darkMode ? 'text-orange-300' : 'text-orange-900'} line-clamp-2`}>
-                        {cert.name}
-                      </h4>
-                      <p className={`text-xs md:text-sm mt-1 ${darkMode ? 'text-orange-400/80' : 'text-orange-800/80'}`}>
-                        {cert.issuer}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className={`flex flex-col text-xs md:text-sm mb-3 md:mb-4 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-                    <div className="flex items-center mb-1">
-                      <FaCalendarAlt className="mr-2 flex-shrink-0" />
-                      <span>Issued: {cert.date}</span>
-                    </div>
-                    {cert.expires && (
-                      <div className="flex items-center">
-                        <FaCalendarAlt className="mr-2 flex-shrink-0" />
-                        <span>Expires: {cert.expires}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <p className={`text-xs md:text-sm mb-4 md:mb-6 leading-relaxed flex-grow ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                    {cert.description}
-                  </p>
-
-                  {cert.credentialId && (
-                    <p className={`text-xs mb-3 ${darkMode ? 'text-gray-500' : 'text-gray-400'} break-all`}>
-                                      ID: {cert.credentialId}
-                    </p>
-                  )}
-
-                  {cert.link && (
-                    <motion.a
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      href={cert.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`inline-block w-full text-center px-4 py-2 rounded-lg font-medium text-sm bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:shadow-lg hover:shadow-orange-500/30 transition-all mt-auto`}
+            <div className="max-w-6xl mx-auto relative z-10">
+                {/* Eyebrow */}
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4 }}
+                    className="flex items-center gap-3 mb-4"
+                >
+                    <span
+                        className={`inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.25em] ${
+                            darkMode ? "text-orange-400" : "text-orange-600"
+                        }`}
                     >
-                      View Certificate →
-                    </motion.a>
-                  )}
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                        {"// learning path"}
+                    </span>
+                    <span
+                        className={`flex-1 h-px ${
+                            darkMode ? "bg-zinc-700" : "bg-zinc-200"
+                        }`}
+                    />
+                </motion.div>
+
+                {/* Title */}
+                <motion.h1
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5 }}
+                    className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3 ${
+                        darkMode ? "text-white" : "text-zinc-900"
+                    }`}
+                >
+                    Education{" "}
+                    <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-indigo-500 bg-clip-text text-transparent">
+                        & Credentials
+                    </span>
+                </motion.h1>
+
+                <motion.p
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.1 }}
+                    className={`max-w-2xl text-sm sm:text-base mb-12 ${
+                        darkMode ? "text-zinc-400" : "text-zinc-600"
+                    }`}
+                >
+                    The academic foundation and professional certifications that
+                    keep me sharp — formal training plus continuous learning.
+                </motion.p>
+
+                {/* ACADEMIC BACKGROUND */}
+                <SectionLabel
+                    icon={<SchoolOutlinedIcon sx={{ fontSize: 16 }} />}
+                    label="Academic Background"
+                    count={educationData.length}
+                    darkMode={darkMode}
+                />
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-12 items-stretch">
+                    {educationData.map((edu, idx) => {
+                        const isLatest = idx === 0;
+                        return (
+                            <motion.div
+                                key={`edu-${idx}`}
+                                initial={{ opacity: 0, y: 24 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: "-40px" }}
+                                transition={{
+                                    duration: 0.5,
+                                    delay: idx * 0.08,
+                                    ease: "easeOut",
+                                }}
+                                onMouseEnter={() => setHoveredCard(`edu-${idx}`)}
+                                onMouseLeave={() => setHoveredCard(null)}
+                            >
+                                <Tilt max={5} scale={1.01} className="h-full">
+                                    <div
+                                        className={`group relative h-full flex flex-col rounded-2xl overflow-hidden border backdrop-blur-sm transition-all duration-300 ${
+                                            darkMode
+                                                ? "bg-zinc-800/80 border-zinc-700 hover:border-orange-500/50"
+                                                : "bg-white border-zinc-200 hover:border-orange-400"
+                                        } ${
+                                            hoveredCard === `edu-${idx}`
+                                                ? "shadow-2xl"
+                                                : "shadow-md"
+                                        }`}
+                                    >
+                                        {/* Hover gradient sheen */}
+                                        <div
+                                            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-orange-500 to-rose-500"
+                                            style={{
+                                                filter: "blur(40px)",
+                                                opacity: 0.08,
+                                            }}
+                                        />
+
+                                        {/* Latest badge */}
+                                        {isLatest && (
+                                            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] font-bold uppercase tracking-wider shadow-lg">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                                                Latest
+                                            </div>
+                                        )}
+
+                                        <div className="relative p-5 sm:p-6 flex flex-col flex-1">
+                                            {/* Top row: avatar + degree + institution */}
+                                            <div className="flex items-start gap-3 mb-3">
+                                                <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md">
+                                                    <SchoolOutlinedIcon
+                                                        sx={{ fontSize: 22 }}
+                                                    />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <h3
+                                                        className={`text-base sm:text-lg font-bold leading-tight ${
+                                                            darkMode
+                                                                ? "text-white"
+                                                                : "text-zinc-900"
+                                                        }`}
+                                                    >
+                                                        <TypeAnimation
+                                                            sequence={[edu.degree]}
+                                                            wrapper="span"
+                                                            cursor={false}
+                                                            speed={40}
+                                                            className="font-mono"
+                                                        />
+                                                    </h3>
+                                                    <p
+                                                        className={`text-xs sm:text-sm font-medium mt-0.5 ${
+                                                            darkMode
+                                                                ? "text-orange-400"
+                                                                : "text-orange-600"
+                                                        }`}
+                                                    >
+                                                        @ {edu.institution}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            {/* Meta badges */}
+                                            <div className="flex flex-wrap gap-1.5 mb-4">
+                                                <span
+                                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                                        darkMode
+                                                            ? "bg-zinc-900 text-zinc-300 border border-zinc-700"
+                                                            : "bg-zinc-50 text-zinc-700 border border-zinc-200"
+                                                    }`}
+                                                >
+                                                    <CalendarMonthOutlinedIcon
+                                                        sx={{ fontSize: 12 }}
+                                                    />
+                                                    {edu.duration}
+                                                </span>
+                                                <span
+                                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                                        darkMode
+                                                            ? "bg-zinc-900 text-zinc-300 border border-zinc-700"
+                                                            : "bg-zinc-50 text-zinc-700 border border-zinc-200"
+                                                    }`}
+                                                >
+                                                    <LocationOnOutlinedIcon
+                                                        sx={{ fontSize: 12 }}
+                                                    />
+                                                    {edu.location}
+                                                </span>
+                                                {edu.level && (
+                                                    <span
+                                                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                                            darkMode
+                                                                ? "bg-orange-500/15 text-orange-300 border border-orange-500/30"
+                                                                : "bg-orange-50 text-orange-700 border border-orange-200"
+                                                        }`}
+                                                    >
+                                                        {edu.level}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {/* Key Learnings — fixed min-height for equal cards */}
+                                            {edu.courses?.length > 0 && (
+                                                <div className="flex-1">
+                                                    <div
+                                                        className={`text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest mb-2 ${
+                                                            darkMode
+                                                                ? "text-zinc-500"
+                                                                : "text-zinc-400"
+                                                        }`}
+                                                    >
+                                                        Key Learnings
+                                                    </div>
+                                                    <ul className="space-y-1.5 min-h-[5rem]">
+                                                        {edu.courses
+                                                            .slice(0, 5)
+                                                            .map((course, i) => (
+                                                                <motion.li
+                                                                    key={i}
+                                                                    initial={{
+                                                                        opacity: 0,
+                                                                        x: -6,
+                                                                    }}
+                                                                    whileInView={{
+                                                                        opacity: 1,
+                                                                        x: 0,
+                                                                    }}
+                                                                    viewport={{
+                                                                        once: true,
+                                                                    }}
+                                                                    transition={{
+                                                                        delay: i * 0.04,
+                                                                    }}
+                                                                    className={`flex items-start gap-2 text-[11px] sm:text-xs leading-relaxed font-mono ${
+                                                                        darkMode
+                                                                            ? "text-zinc-300"
+                                                                            : "text-zinc-700"
+                                                                    }`}
+                                                                >
+                                                                    <ArrowForwardIcon
+                                                                        sx={{
+                                                                            fontSize: 12,
+                                                                            mt: 0.4,
+                                                                        }}
+                                                                        className="text-orange-500 flex-shrink-0"
+                                                                    />
+                                                                    <span>{course}</span>
+                                                                </motion.li>
+                                                            ))}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {/* Bottom row: course count pinned to bottom */}
+                                            <div
+                                                className={`mt-auto pt-4 border-t flex items-center justify-between ${
+                                                    darkMode
+                                                        ? "border-zinc-700/50"
+                                                        : "border-zinc-200"
+                                                }`}
+                                            >
+                                                <span
+                                                    className={`text-[10px] font-mono uppercase tracking-wider ${
+                                                        darkMode
+                                                            ? "text-zinc-500"
+                                                            : "text-zinc-400"
+                                                    }`}
+                                                >
+                                                    {edu.courses?.length || 0} courses
+                                                </span>
+                                                <span
+                                                    className={`text-[10px] font-mono ${
+                                                        darkMode
+                                                            ? "text-orange-400"
+                                                            : "text-orange-600"
+                                                    }`}
+                                                >
+                                                    #{idx + 1}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </Tilt>
+                            </motion.div>
+                        );
+                    })}
                 </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      </div>
-    </motion.section>
-  );
+
+                {/* CERTIFICATIONS */}
+                <SectionLabel
+                    icon={<WorkspacePremiumOutlinedIcon sx={{ fontSize: 16 }} />}
+                    label="Certifications"
+                    count={certificationsData.length}
+                    darkMode={darkMode}
+                />
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+                    {certificationsData.map((cert, idx) => (
+                        <motion.div
+                            key={`cert-${idx}`}
+                            initial={{ opacity: 0, y: 24 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, margin: "-40px" }}
+                            transition={{
+                                duration: 0.5,
+                                delay: idx * 0.06,
+                                ease: "easeOut",
+                            }}
+                            onMouseEnter={() => setHoveredCard(`cert-${idx}`)}
+                            onMouseLeave={() => setHoveredCard(null)}
+                        >
+                            <Tilt max={5} scale={1.01} className="h-full">
+                                <div
+                                    className={`group relative h-full flex flex-col rounded-2xl overflow-hidden border backdrop-blur-sm transition-all duration-300 ${
+                                        darkMode
+                                            ? "bg-zinc-800/80 border-zinc-700 hover:border-orange-500/50"
+                                            : "bg-white border-zinc-200 hover:border-orange-400"
+                                    } ${
+                                        hoveredCard === `cert-${idx}`
+                                            ? "shadow-2xl"
+                                            : "shadow-md"
+                                    }`}
+                                >
+                                    {/* Hover sheen */}
+                                    <div
+                                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-orange-500 to-rose-500"
+                                        style={{
+                                            filter: "blur(40px)",
+                                            opacity: 0.08,
+                                        }}
+                                    />
+
+                                    <div className="relative p-5 sm:p-6 flex flex-col flex-1">
+                                        {/* Top row */}
+                                        <div className="flex items-start gap-3 mb-3">
+                                            <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md">
+                                                <VerifiedOutlinedIcon
+                                                    sx={{ fontSize: 22 }}
+                                                />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h4
+                                                    className={`text-base sm:text-base font-bold leading-tight ${
+                                                        darkMode
+                                                            ? "text-white"
+                                                            : "text-zinc-900"
+                                                    }`}
+                                                >
+                                                    <TypeAnimation
+                                                        sequence={[cert.name]}
+                                                        wrapper="span"
+                                                        cursor={false}
+                                                        speed={40}
+                                                        className="font-mono"
+                                                    />
+                                                </h4>
+                                                <p
+                                                    className={`text-xs sm:text-sm font-medium mt-0.5 ${
+                                                        darkMode
+                                                            ? "text-orange-400"
+                                                            : "text-orange-600"
+                                                    }`}
+                                                >
+                                                    @ {cert.issuer}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {/* Meta badges */}
+                                        <div className="flex flex-wrap gap-1.5 mb-3">
+                                            <span
+                                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                                    darkMode
+                                                        ? "bg-zinc-900 text-zinc-300 border border-zinc-700"
+                                                        : "bg-zinc-50 text-zinc-700 border border-zinc-200"
+                                                }`}
+                                            >
+                                                <CalendarMonthOutlinedIcon
+                                                    sx={{ fontSize: 12 }}
+                                                />
+                                                {cert.date}
+                                            </span>
+                                            {cert.expires && (
+                                                <span
+                                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono ${
+                                                        darkMode
+                                                            ? "bg-orange-500/15 text-orange-300 border border-orange-500/30"
+                                                            : "bg-orange-50 text-orange-700 border border-orange-200"
+                                                    }`}
+                                                >
+                                                    Expires {cert.expires}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {/* Description */}
+                                        <p
+                                            className={`text-[11px] sm:text-xs leading-relaxed mb-4 font-mono min-h-[3rem] ${
+                                                darkMode
+                                                    ? "text-zinc-300"
+                                                    : "text-zinc-700"
+                                            }`}
+                                        >
+                                            {cert.description}
+                                        </p>
+
+                                        {/* Action row pinned to bottom */}
+                                        <div className="mt-auto pt-4 border-t border-zinc-700/40 dark:border-zinc-700/40 flex items-center justify-between gap-2">
+                                            {cert.credentialId ? (
+                                                <span
+                                                    className={`text-[10px] font-mono truncate ${
+                                                        darkMode
+                                                            ? "text-zinc-500"
+                                                            : "text-zinc-400"
+                                                    }`}
+                                                >
+                                                    ID: {cert.credentialId.slice(0, 14)}
+                                                    {cert.credentialId.length > 14
+                                                        ? "…"
+                                                        : ""}
+                                                </span>
+                                            ) : (
+                                                <span />
+                                            )}
+                                            {cert.link && (
+                                                <a
+                                                    href={cert.link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md hover:shadow-orange-500/30 hover:scale-[1.02] transition-all"
+                                                >
+                                                    Verify
+                                                    <ArrowForwardIcon
+                                                        sx={{ fontSize: 13 }}
+                                                    />
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </Tilt>
+                        </motion.div>
+                    ))}
+                </div>
+
+                {/* Bottom CTA card — mirrors Experience / Projects */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    className={`mt-16 text-center rounded-2xl p-6 sm:p-8 border ${
+                        darkMode
+                            ? "bg-zinc-800/50 border-zinc-700"
+                            : "bg-white border-zinc-200"
+                    }`}
+                >
+                    <div
+                        className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-widest mb-3 ${
+                            darkMode
+                                ? "bg-orange-500/15 text-orange-300 border border-orange-500/30"
+                                : "bg-orange-50 text-orange-700 border border-orange-200"
+                        }`}
+                    >
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                        Always learning
+                    </div>
+                    <h3
+                        className={`text-xl sm:text-2xl font-bold mb-2 ${
+                            darkMode ? "text-white" : "text-zinc-900"
+                        }`}
+                    >
+                        Education is a journey, not a destination
+                    </h3>
+                    <p
+                        className={`text-sm sm:text-base max-w-xl mx-auto ${
+                            darkMode ? "text-zinc-400" : "text-zinc-600"
+                        }`}
+                    >
+                        Every project teaches me something new — and the
+                        classroom keeps me honest about the fundamentals.
+                    </p>
+                </motion.div>
+            </div>
+        </section>
+    );
+};
+
+// Small section header used between Education + Certifications blocks.
+const SectionLabel = ({ icon, label, count, darkMode }) => (
+    <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4 }}
+        className="flex items-center gap-3 mb-5"
+    >
+        <span
+            className={`inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.25em] ${
+                darkMode ? "text-orange-400" : "text-orange-600"
+            }`}
+        >
+            {icon}
+            {label}
+        </span>
+        <span
+            className={`inline-flex items-center justify-center min-w-[1.5rem] h-6 px-2 rounded-full text-[10px] font-mono font-bold ${
+                darkMode
+                    ? "bg-zinc-900 text-zinc-300 border border-zinc-700"
+                    : "bg-zinc-50 text-zinc-700 border border-zinc-200"
+            }`}
+        >
+            {count}
+        </span>
+        <span
+            className={`flex-1 h-px ${
+                darkMode ? "bg-zinc-700" : "bg-zinc-200"
+            }`}
+        />
+    </motion.div>
+);
+
+SectionLabel.propTypes = {
+    icon: PropTypes.node.isRequired,
+    label: PropTypes.string.isRequired,
+    count: PropTypes.number.isRequired,
+    darkMode: PropTypes.bool.isRequired,
 };
 
 Education.propTypes = {
-  darkMode: PropTypes.bool.isRequired,
-  id: PropTypes.string.isRequired,
+    darkMode: PropTypes.bool.isRequired,
+    id: PropTypes.string.isRequired,
 };
 
 export default Education;
