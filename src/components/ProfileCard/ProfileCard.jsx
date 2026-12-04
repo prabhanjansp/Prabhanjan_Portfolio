@@ -11,7 +11,7 @@ import {
 import { motion } from "framer-motion";
 import { aboutData } from "../../data/AboutData";
 import pp from "../../assets/pp.jpg";
-import resume from "../../assets/Prabhanjan.pdf";
+import resume from "../../assets/Prabhanjan_CV.pdf";
 
 const ProfileCard = ({ darkMode }) => {
     return (

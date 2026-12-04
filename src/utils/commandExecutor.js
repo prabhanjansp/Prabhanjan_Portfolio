@@ -1,5 +1,5 @@
 import { aboutData } from "../data/AboutData.jsx";
-import resume from "../assets/Prabhanjan.pdf";
+import resume from "../assets/Prabhanjan_CV.pdf";
 import { educationData } from "../data/EducationData.jsx";
 
 const SKILLS = [
