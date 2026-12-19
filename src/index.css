@@ -5,44 +5,41 @@
 * {
   /* cursor: none !important; */
 }
-body {
-  font-family:  "JetBrains Mono", "Noto Sans", sans-serif;
-}
-h1{
-  font-family: "Silkscreen", sans-serif;
+@layer base {
+  body {
+    @apply antialiased;
+    font-family: "JetBrains Mono", "Noto Sans", sans-serif;
+  }
+
+  h1 {
+    font-family: "Silkscreen", sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #f97316;
+    outline-offset: 2px;
+  }
 }
 
-/* Smooth scrolling */
-/* html {
-  scroll-behavior: smooth;
-} */
 .group:hover .absolute {
   opacity: 1;
   transition: opacity 0.3s ease;
 }
 
 .typewriter h1 {
-  overflow: hidden; /* Ensures the content is not revealed until the animation */
-  /* border-right: 0.05em solid #e84c3d; The typwriter cursor */
-  white-space: nowrap; /* Keeps the content on a single line */
-  margin: 0 auto; /* Gives that scrolling effect as the typing happens */
-  letter-spacing: 0.05em; /* Adjust as needed */
-  animation: typing 3s steps(40, end), blink-caret 1s step-end infinite ;
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0 auto;
+  letter-spacing: 0.05em;
+  animation: typing 3s steps(40, end), blink-caret 1s step-end infinite;
 }
 
-/* The typing effect */
 @keyframes typing {
   from {
     width: 0;
   }
   to {
     width: 100%;
-  }
-}
-/* Custom base styles */
-@layer base {
-  body {
-    @apply antialiased;
   }
 }
 .bg-grid-pattern {
