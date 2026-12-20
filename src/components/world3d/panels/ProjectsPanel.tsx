@@ -61,7 +61,7 @@ export function ProjectsPanel() {
                   : 'border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-orange-500/60 hover:text-white'
               }`}
             >
-              0{idx + 1}. {item.name}
+              {String(idx + 1).padStart(2, '0')}. {item.name}
             </button>
           ))}
         </div>
@@ -93,7 +93,7 @@ export function ProjectsPanel() {
             <img
               src={activeScreenshot}
               alt={`${project.name} preview ${screenshotIndex + 1}`}
-              className="h-48 w-full object-cover sm:h-56"
+              className="h-48 w-full object-cover object-top sm:h-56"
               loading="lazy"
               onError={() => setImageError(true)}
             />
@@ -159,26 +159,30 @@ export function ProjectsPanel() {
           </div>
 
           <div className="mt-5 flex flex-wrap gap-3 border-t border-zinc-800 pt-4">
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={() => soundEffects.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 font-mono text-xs font-semibold text-zinc-200 transition hover:border-orange-500 hover:text-orange-300"
-            >
-              <FolderGit2 className="h-3.5 w-3.5 text-orange-400" />
-              Code
-            </a>
-            <a
-              href={project.liveDemoUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={() => soundEffects.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-2 font-mono text-xs font-semibold text-white shadow-md shadow-orange-500/20 transition hover:opacity-95"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Live Demo
-            </a>
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={() => soundEffects.click()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 font-mono text-xs font-semibold text-zinc-200 transition hover:border-orange-500 hover:text-orange-300"
+              >
+                <FolderGit2 className="h-3.5 w-3.5 text-orange-400" />
+                Code
+              </a>
+            )}
+            {project.liveDemoUrl && (
+              <a
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={() => soundEffects.click()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-2 font-mono text-xs font-semibold text-white shadow-md shadow-orange-500/20 transition hover:opacity-95"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Live Demo
+              </a>
+            )}
           </div>
         </div>
       </article>

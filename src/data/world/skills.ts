@@ -65,15 +65,27 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     id: 'backend-cloud',
-    title: 'MERN Stack & Security',
+    title: 'Backend, APIs & Databases',
     description:
-      'Server-side, database, and authentication technologies for full-stack capability.',
+      'Server-side frameworks, relational & NoSQL databases, and authentication for full-stack apps.',
     items: [
       {
         name: 'Node.js & Express.js',
         badge: 'ND',
         description:
           'REST API services, middleware workflows, and Strangler Fig incremental migrations.',
+      },
+      {
+        name: 'Python & FastAPI',
+        badge: 'PY',
+        description:
+          'Typed async APIs, Pydantic schema validation, OpenAPI docs, and high-throughput backend services.',
+      },
+      {
+        name: 'PostgreSQL',
+        badge: 'PG',
+        description:
+          'Relational schema modeling, SQL indexing, joins, and transactional data persistence.',
       },
       {
         name: 'MongoDB',
@@ -132,10 +144,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
           'Design handoff fidelity and interactive performance analytics visualizations.',
       },
       {
-        name: 'Vercel, NPM & Markdown',
+        name: 'Vite, Webpack, Vercel & NPM',
         badge: 'OPS',
         description:
-          'Dependency audits, automated deployments, and technical documentation.',
+          'Module bundling, dependency audits, automated deployments, and Markdown documentation.',
       },
     ],
   },

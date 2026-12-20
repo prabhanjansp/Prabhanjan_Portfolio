@@ -41,6 +41,14 @@ export const certificationsData: ClassicCertificationItem[] = [
     credentialId: '6ykky6kp5d3u',
     link: 'https://verify.skilljar.com/c/6ykky6kp5d3u',
   },
+    {
+    name: 'Claude Academy: Introduction to Model Context Protocol',
+    issuer: 'Academy-Anthropic',
+    date: 'Dec 2026',
+    description: 'About Complete Usage of Model Context Protocal ',
+    credentialId: 'd6133c9552d65540d97c581e83360345',
+    link: 'https://academy.claude.com/verify/d6133c9552d65540d97c581e83360345',
+  },
   {
     name: 'Responsive Web Design',
     issuer: 'FreeCodeCamp',

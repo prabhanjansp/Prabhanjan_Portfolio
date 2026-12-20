@@ -1,158 +1,95 @@
-import type { ProjectItem } from '@/types';
+import { projectsData } from '@/data/ProjectsData';
+import type { ClassicProjectItem, ProjectItem } from '@/types';
 
-export const PROJECT_ITEMS: ProjectItem[] = [
-  {
-    id: 'cine-verse',
-    name: 'Cine Verse',
+interface ProjectWorldMeta {
+  summary: string;
+  featured: boolean;
+}
+
+const PROJECT_WORLD_META: Record<string, ProjectWorldMeta> = {
+  'cine-verse': {
     summary: 'Trending movies, TV shows & watchlist app powered by TMDB API.',
-    description:
-      'Cine Verse is a modern, responsive web application built with React that allows users to discover trending movies, TV shows, and actors. Powered by the TMDB API, it offers a sleek interface with dark/light mode, debounced search functionality, and personalized watchlists.',
-    techStack: [
-      'React.js',
-      'JavaScript',
-      'Material UI',
-      'Debounce',
-      'TMDB API',
-      'Firebase',
-      'Vercel',
-      'Framer Motion',
-    ],
-    screenshotUrls: ['/assets/project1.png'],
-    githubUrl: 'https://github.com/prabhanjansp/movieapp',
-    liveDemoUrl: 'https://movieapp-n29e.vercel.app/',
     featured: true,
   },
-  {
-    id: 'chronologic',
-    name: 'ChronoLogic: Smart Focus Timer',
+  'auditguard-depguard-ai': {
+    summary:
+      'Intelligent dependency audit, 10D health scoring & AST migration CLI + dashboard.',
+    featured: true,
+  },
+  'chronologic-smart-focus-timer': {
     summary: 'Intelligent Pomodoro & custom interval PWA timer with analytics.',
-    description:
-      'Boost productivity with ChronoLogic, an intelligent timer supporting Pomodoro, custom intervals, and auto-breaks. Track goals, streaks, and progress with visual analytics and AI-powered insights, complete with offline PWA support and push notifications.',
-    techStack: [
-      'React',
-      'Tailwind CSS',
-      'Framer Motion',
-      'PWA',
-      'Zustand',
-      'Chart.js',
-      'LocalStorage',
-      'Debounce',
-    ],
-    screenshotUrls: ['/assets/fallback.svg'],
-    githubUrl: 'https://github.com/prabhanjansp/Prabhanjan_Portfolio',
-    liveDemoUrl: 'https://timerapp-snowy.vercel.app/',
     featured: true,
   },
-  {
-    id: 'climavue',
-    name: 'ClimaVue',
+  climavue: {
     summary: 'Real-time weather dashboard, forecasts & E-Charts visualizations.',
-    description:
-      'ClimaVue is a sleek, responsive weather application delivering real-time weather data, detailed forecasts, and weather-related news in an intuitive interface built with React, Material UI, and OpenWeatherMap API.',
-    techStack: [
-      'React.js',
-      'Material UI',
-      'Axios',
-      'LocalStorage',
-      'OpenWeatherMap API',
-      'React-Echarts',
-      'Context API',
-    ],
-    screenshotUrls: ['/assets/project3.png'],
-    githubUrl: 'https://github.com/prabhanjansp/weather-app',
-    liveDemoUrl: 'https://neon-capybara-b374b2.netlify.app/',
     featured: true,
   },
-  {
-    id: 'youtube-clone',
-    name: 'YouTube Clone Application',
+  'youtube-clone-application': {
     summary: 'Video browsing & search experience powered by YouTube API.',
-    description:
-      'A YouTube Clone built using modern React technologies with seamless video browsing, channel views, and search capabilities.',
-    techStack: ['React.js', 'Material UI', 'Axios', 'YouTube API'],
-    screenshotUrls: ['/assets/project4.png'],
-    githubUrl:
-      'https://github.com/prabhanjansp/youtubeclone/tree/main/youtubeclone',
-    liveDemoUrl: 'https://rococo-horse-9ef7de.netlify.app/',
     featured: false,
   },
-  {
-    id: 'news-wave',
-    name: 'News Wave',
+  'news-wave': {
     summary: 'Real-time personalized news reader with export & WebShare.',
-    description:
-      'NewsWave is a responsive, modern news web application delivering real-time news from trusted sources worldwide with personalized feeds, memoization, debounced search, WebShare, and file export.',
-    techStack: [
-      'React.js',
-      'Material UI',
-      'Axios',
-      'Tailwind CSS',
-      'WebShare',
-      'LocalStorage',
-      'File Export',
-      'Framer Motion',
-      'Context API',
-    ],
-    screenshotUrls: ['/assets/project7.png'],
-    githubUrl: 'https://github.com/prabhanjansp/news-app',
-    liveDemoUrl: 'https://github.com/prabhanjansp/news-app',
     featured: false,
   },
-  {
-    id: 'portfolio-site',
-    name: 'Portfolio Website',
+  'portfolio-website': {
     summary: 'Interactive developer portfolio with 3D & terminal experiences.',
-    description:
-      'Personal portfolio website showcasing experience, projects, skills, interactive terminal, and an interactive Three.js 3D journey backed by Firebase.',
-    techStack: [
-      'React',
-      'Tailwind CSS',
-      'Framer Motion',
-      'Three.js',
-      'React Icons',
-      'Firebase',
-    ],
-    screenshotUrls: ['/assets/project5.png'],
-    githubUrl: 'https://github.com/prabhanjansp/Prabhanjan_Portfolio',
-    liveDemoUrl: 'https://prabhanjansp.web.app/',
     featured: false,
   },
-  {
-    id: 'cryptopulse',
-    name: 'CryptoPulse',
+  cryptopulse: {
     summary: 'Real-time cryptocurrency dashboard with market charts & news.',
-    description:
-      'CryptoPulse is a responsive cryptocurrency dashboard built with React and Material UI offering real-time market data, E-Charts visualizations, news feeds, and filtering options.',
-    techStack: [
-      'React.js',
-      'Material UI',
-      'Axios',
-      'LocalStorage',
-      'Crypto API',
-      'News API',
-      'Context API',
-      'React-Echarts',
-    ],
-    screenshotUrls: ['/assets/project6.png'],
-    githubUrl: 'https://github.com/prabhanjansp/crypto-dashboard',
-    liveDemoUrl: 'https://whimsical-lolly-fa9245.netlify.app/',
     featured: false,
   },
-  {
-    id: 'namma-mart',
-    name: 'Namma Mart Application',
+  'namma-mart-application': {
     summary: 'Quick-commerce mobile shopping app built with React Native.',
-    description:
-      'A quick commerce mobile application designed for fast and convenient shopping, delivering daily essentials to your doorstep.',
-    techStack: [
-      'React Native',
-      'React Native Elements',
-      'React Native Firebase',
-      'React Native Paper',
-    ],
-    screenshotUrls: ['/assets/fallback.svg'],
-    githubUrl: 'https://github.com/Raorakshith/NammaMartNew',
-    liveDemoUrl: 'https://github.com/Raorakshith/NammaMartNew',
     featured: false,
   },
-];
+};
+
+function stripDecorations(title: string): string {
+  return title
+    .replace(/\p{Extended_Pictographic}\uFE0F?/gu, '')
+    .trim();
+}
+
+function toProjectId(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function deriveSummary(description: string): string {
+  const firstSentence = description.split(/(?<=[.!?])\s+/)[0] ?? description;
+  if (firstSentence.length <= 96) {
+    return firstSentence;
+  }
+  return `${firstSentence.slice(0, 93).trimEnd()}...`;
+}
+
+function toWorldProjectItem(
+  item: ClassicProjectItem,
+  index: number,
+): ProjectItem {
+  const name = stripDecorations(item.title);
+  const id = toProjectId(name) || `project-${index + 1}`;
+  const meta = PROJECT_WORLD_META[id];
+
+  return {
+    id,
+    name,
+    summary: meta?.summary ?? deriveSummary(item.description),
+    description: item.description,
+    techStack: item.technologies.map((tech) => tech.trim()).filter(Boolean),
+    screenshotUrls: [item.image || '/assets/fallback.svg'],
+    githubUrl: item.github ?? '',
+    liveDemoUrl: item.live ?? item.github ?? '',
+    featured: meta?.featured ?? index < 3,
+  };
+}
+
+/**
+ * 3D Projects Farm data synced directly from classic `projectsData`
+ * so updates to `src/data/ProjectsData.ts` appear automatically in both views.
+ */
+export const PROJECT_ITEMS: ProjectItem[] = projectsData.map(toWorldProjectItem);

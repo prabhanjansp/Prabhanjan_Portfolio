@@ -19,6 +19,25 @@ export const projectsData: ClassicProjectItem[] = [
     live: 'https://movieapp-n29e.vercel.app/',
     image: '/assets/project1.png',
   },
+    {
+    title: 'AuditGuard (DepGuard AI)',
+    description:
+      'Published an intelligent dependency auditing, 10-dimension health scoring, and automated AST package migration CLI and local web dashboard for JavaScript and TypeScript repos. Detects npm, pnpm, Yarn, and Bun without guessing, correlates OSV.dev, GitHub Advisories, deps.dev, and npm provenance across transitive graphs, analyzes real code reachability via the TypeScript Compiler API, and runs dry-run AST codemods with frozen-lockfile checks, test validation, and one-command rollback.',
+    technologies: [
+      'TypeScript',
+      'Node.js',
+      'React',
+      'Tailwind CSS',
+      'Fastify',
+      'SQLite',
+      'Vite',
+      'Zod',
+      'Commander.js',
+    ],
+    github: 'https://github.com/prabhanjansp/pachage_audit_project',
+    live: 'https://www.npmjs.com/package/auditguard',
+    image: '/assets/project8.png',
+  },
   {
     title: 'ChronoLogic: Smart Focus Timer ⏱️',
     description:

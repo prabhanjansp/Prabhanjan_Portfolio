@@ -12,6 +12,9 @@ import GraphqlPlain from 'react-devicons/graphql/plain';
 import NodejsPlain from 'react-devicons/nodejs/plain';
 import ExpressOriginal from 'react-devicons/express/original';
 import MongodbOriginal from 'react-devicons/mongodb/original';
+import PostgresqlOriginal from 'react-devicons/postgresql/original';
+import PythonOriginal from 'react-devicons/python/original';
+import FastapiOriginal from 'react-devicons/fastapi/original';
 import FirebasePlain from 'react-devicons/firebase/plain';
 import JavaOriginal from 'react-devicons/java/original';
 import GitOriginal from 'react-devicons/git/original';
@@ -24,6 +27,10 @@ import NpmOriginalWordmark from 'react-devicons/npm/original-wordmark';
 import MochaPlain from 'react-devicons/mocha/plain';
 import JqueryOriginal from 'react-devicons/jquery/original';
 import PlaywrightPlain from 'react-devicons/playwright/plain';
+import VitejsOriginal from 'react-devicons/vitejs/original';
+import VitestOriginal from 'react-devicons/vitest/original';
+import WebpackOriginal from 'react-devicons/webpack/original';
+import { GiWolfHead } from 'react-icons/gi';
 import {
   SiAxios,
   SiChakraui,
@@ -63,12 +70,15 @@ export const skillsData: ClassicSkillSection[] = [
     ],
   },
   {
-    title: 'MERN Stack & Security',
+    title: 'Backend, APIs & Databases',
     description:
-      'Server-side, database, and authentication technologies for full-stack capability.',
+      'Server-side frameworks, relational & NoSQL databases, and authentication for full-stack apps.',
     skills: [
       { name: 'Node.js', icon: <NodejsPlain /> },
       { name: 'Express.js', icon: <ExpressOriginal /> },
+      { name: 'Python', icon: <PythonOriginal /> },
+      { name: 'FastAPI', icon: <FastapiOriginal /> },
+      { name: 'PostgreSQL', icon: <PostgresqlOriginal /> },
       { name: 'MongoDB', icon: <MongodbOriginal /> },
       { name: 'Firebase', icon: <FirebasePlain /> },
       { name: 'Java', icon: <JavaOriginal /> },
@@ -81,6 +91,10 @@ export const skillsData: ClassicSkillSection[] = [
     skills: [
       { name: 'Git', icon: <GitOriginal /> },
       { name: 'GitHub', icon: <GithubOriginal /> },
+      { name: 'Husky', icon: <GiWolfHead /> },
+      { name: 'Vite', icon: <VitejsOriginal /> },
+      { name: 'Webpack', icon: <WebpackOriginal /> },
+      { name: 'Vitest', icon: <VitestOriginal /> },
       { name: 'Jest', icon: <JestPlain /> },
       { name: 'Postman', icon: <PostmanOriginal /> },
       { name: 'Insomnia', icon: <InsomniaOriginal /> },
