@@ -2,23 +2,26 @@ import type { ClassicProjectItem } from '@/types';
 
 export const projectsData: ClassicProjectItem[] = [
   {
-    title: 'Cine Verse🎥',
+    title: 'FrontendPrep',
     description:
-      'Cine verse is a modern, responsive web application built with React that allows users to discover trending movies, TV shows, and actors. Powered by the TMDB API, it offers a sleek interface with dark/light mode, search functionality, and personalized watchlists...',
+      'Built a strict TypeScript frontend engineering interview workspace featuring 262 curated questions across 16 tracks, an interactive landing sandbox, self-quiz answer reveal, countdown practice timer, and an 8-week study roadmap. Includes URL-synced filtering, natural ID and priority sorting, Recharts mastery analytics, localStorage streak and progress persistence with JSON export, offline PWA support via Workbox, Vitest integration tests, pre-push quality hooks, and automated GitHub Actions CI/CD deployment to GitHub Pages.',
     technologies: [
-      'React js',
-      'javascript',
-      'Material ui',
-      'Debounce',
-      'TMDB API',
-      'Firebase',
-      'Vercel',
-      'Framer Motion',
+      'TypeScript',
+      'React',
+      'Redux Toolkit',
+      'React Router',
+      'Tailwind CSS',
+      'Recharts',
+      'Vite',
+      'Vitest',
+      'Workbox PWA',
+      'GitHub Actions',
     ],
-    github: 'https://github.com/prabhanjansp/movieapp',
-    live: 'https://movieapp-n29e.vercel.app/',
-    image: '/assets/project1.png',
+    github: 'https://github.com/prabhanjansp/frontend_interview-prep',
+    live: 'https://prabhanjansp.github.io/frontend_interview-prep/',
+    image: '/assets/project9.png',
   },
+ 
     {
     title: 'AuditGuard (DepGuard AI)',
     description:
@@ -37,6 +40,24 @@ export const projectsData: ClassicProjectItem[] = [
     github: 'https://github.com/prabhanjansp/pachage_audit_project',
     live: 'https://www.npmjs.com/package/auditguard',
     image: '/assets/project8.png',
+  },
+   {
+    title: 'Cine Verse🎥',
+    description:
+      'Cine verse is a modern, responsive web application built with React that allows users to discover trending movies, TV shows, and actors. Powered by the TMDB API, it offers a sleek interface with dark/light mode, search functionality, and personalized watchlists...',
+    technologies: [
+      'React js',
+      'javascript',
+      'Material ui',
+      'Debounce',
+      'TMDB API',
+      'Firebase',
+      'Vercel',
+      'Framer Motion',
+    ],
+    github: 'https://github.com/prabhanjansp/movieapp',
+    live: 'https://movieapp-n29e.vercel.app/',
+    image: '/assets/project1.png',
   },
   {
     title: 'ChronoLogic: Smart Focus Timer ⏱️',

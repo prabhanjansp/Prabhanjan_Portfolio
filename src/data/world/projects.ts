@@ -7,6 +7,11 @@ interface ProjectWorldMeta {
 }
 
 const PROJECT_WORLD_META: Record<string, ProjectWorldMeta> = {
+  frontendprep: {
+    summary:
+      '262-question interactive frontend interview prep PWA with analytics & roadmap.',
+    featured: true,
+  },
   'cine-verse': {
     summary: 'Trending movies, TV shows & watchlist app powered by TMDB API.',
     featured: true,
