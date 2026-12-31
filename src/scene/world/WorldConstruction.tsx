@@ -1,4 +1,5 @@
 import { Foliage } from './Foliage';
+import { NatureHappeningWorld } from './NatureHappeningWorld';
 import { Signboards } from './Signboards';
 import { Streetlights } from './Streetlights';
 import { WindingRoad } from './WindingRoad';
@@ -10,6 +11,7 @@ export function WorldConstruction() {
       <WindingRoad />
       <Foliage />
       <WorldProps />
+      <NatureHappeningWorld />
       <Streetlights />
       <Signboards />
     </group>

@@ -1,5 +1,6 @@
 export * from './collisions';
 export * from './Foliage';
+export * from './NatureHappeningWorld';
 export * from './roadPath';
 export * from './Signboards';
 export * from './Streetlights';

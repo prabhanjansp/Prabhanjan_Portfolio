@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { usePortfolioStore, worldRuntime } from '@/store/usePortfolioStore';
+import { soundEffects } from '@/utils/sound';
 
 function isEditableOrButton(target: EventTarget | null, code: string): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -21,26 +22,21 @@ function isEditableOrButton(target: EventTarget | null, code: string): boolean {
 }
 
 /**
- * Handles E / Enter to interact with the nearest destination and Escape to close panels
- * while inside 3D mode.
+ * Handles station interaction keys (E / Enter / Esc) and discrete sports-bike
+ * feature hotkeys (H horn, L lights, U underglow, M ride mode, B mount, Z/X/C signals).
  */
 export function useInteractionKeys() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const { mode, isPaused, isPanelOpen, nearbyDestinationId, openPanel, closePanel } =
-        usePortfolioStore.getState();
+      const state = usePortfolioStore.getState();
 
-      if (mode !== '3d') return;
+      if (state.mode !== '3d') return;
 
       if (event.code === 'Escape') {
-        if (isPanelOpen) {
+        if (state.isPanelOpen) {
           event.preventDefault();
-          closePanel();
+          state.closePanel();
         }
-        return;
-      }
-
-      if (event.code !== 'KeyE' && event.code !== 'Enter') {
         return;
       }
 
@@ -48,9 +44,69 @@ export function useInteractionKeys() {
         return;
       }
 
-      if (!isPaused && !isPanelOpen && nearbyDestinationId) {
-        event.preventDefault();
-        openPanel(nearbyDestinationId);
+      if (state.isPaused || state.isPanelOpen) {
+        return;
+      }
+
+      if (event.code === 'KeyE' || event.code === 'Enter') {
+        if (state.nearbyDestinationId) {
+          event.preventDefault();
+          state.openPanel(state.nearbyDestinationId);
+        }
+        return;
+      }
+
+      if (event.repeat) return;
+
+      switch (event.code) {
+        case 'KeyB':
+          soundEffects.toggleSwitch();
+          state.toggleMountBike();
+          break;
+        case 'KeyH':
+          if (state.isMountedOnBike) {
+            soundEffects.horn();
+            worldRuntime.bike.hornPulseAt = performance.now();
+          }
+          break;
+        case 'KeyL':
+          if (state.isMountedOnBike) {
+            soundEffects.toggleSwitch();
+            state.cycleHeadlightMode();
+          }
+          break;
+        case 'KeyU':
+          if (state.isMountedOnBike) {
+            soundEffects.toggleSwitch();
+            state.toggleUnderglow();
+          }
+          break;
+        case 'KeyM':
+          if (state.isMountedOnBike) {
+            soundEffects.toggleSwitch();
+            state.cycleRideMode();
+          }
+          break;
+        case 'KeyZ':
+          if (state.isMountedOnBike) {
+            soundEffects.toggleSwitch();
+            state.toggleSignal('left');
+          }
+          break;
+        case 'KeyX':
+          if (state.isMountedOnBike) {
+            soundEffects.toggleSwitch();
+            state.toggleSignal('hazard');
+          }
+          break;
+        case 'KeyC':
+          if (state.isMountedOnBike) {
+            soundEffects.toggleSwitch();
+            state.toggleSignal('right');
+          }
+          break;
+        default:
+          break;
       }
     };
 

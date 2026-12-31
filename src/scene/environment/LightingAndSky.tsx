@@ -69,7 +69,7 @@ export function LightingAndSky({ mood }: LightingAndSkyProps) {
   return (
     <>
       <color attach="background" args={[preset.fogColor]} />
-      <fog attach="fog" args={[preset.fogColor, 65, 225]} />
+      <fog attach="fog" args={[preset.fogColor, 115, 395]} />
 
       <SkyDome mood={mood} sunPosition={preset.sunPosition} />
 
@@ -88,11 +88,11 @@ export function LightingAndSky({ mood }: LightingAndSkyProps) {
         shadow-mapSize-width={qualitySettings.shadowMapSize}
         shadow-mapSize-height={qualitySettings.shadowMapSize}
         shadow-camera-near={5}
-        shadow-camera-far={220}
-        shadow-camera-left={-75}
-        shadow-camera-right={75}
-        shadow-camera-top={85}
-        shadow-camera-bottom={-85}
+        shadow-camera-far={290}
+        shadow-camera-left={-105}
+        shadow-camera-right={105}
+        shadow-camera-top={110}
+        shadow-camera-bottom={-110}
         shadow-bias={-0.0004}
       />
 

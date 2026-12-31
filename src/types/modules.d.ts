@@ -1,4 +1,4 @@
-declare module 'react-devicons/*/*' {
+declare module 'react-devicons/*' {
   import type { ComponentType, SVGProps } from 'react';
 
   export interface DeviconSvgProps extends SVGProps<SVGSVGElement> {

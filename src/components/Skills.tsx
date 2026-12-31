@@ -8,6 +8,8 @@ import type { ClassicSkillItem, ClassicSkillSection } from '@/types';
 import GridBackground from './GridBackground';
 import Tilt from './Tilt';
 
+const PROFICIENCY_RING_COLORS = ['#f97316', '#6366f1', '#10b981'] as const;
+
 interface SectionTheme {
   accent: string;
   text: string;
@@ -123,12 +125,7 @@ const SkillSectionCard = ({
                   className="absolute inset-0 rounded-full"
                   style={{
                     background: `conic-gradient(currentColor ${proficiency}%, transparent ${proficiency}%)`,
-                    color:
-                      idx === 0
-                        ? '#f97316'
-                        : idx === 1
-                          ? '#6366f1'
-                          : '#10b981',
+                    color: PROFICIENCY_RING_COLORS[idx] ?? '#10b981',
                     mask: 'radial-gradient(farthest-side, transparent 65%, #000 66%)',
                     WebkitMask:
                       'radial-gradient(farthest-side, transparent 65%, #000 66%)',
@@ -163,7 +160,7 @@ const SkillSectionCard = ({
                 const isHovered = hoveredSkill === `${idx}-${i}`;
                 return (
                   <motion.div
-                    key={i}
+                    key={skill.name}
                     onMouseEnter={() => setHoveredSkill(`${idx}-${i}`)}
                     onMouseLeave={() => setHoveredSkill(null)}
                     whileHover={{ y: -4, scale: 1.06 }}
@@ -189,7 +186,11 @@ const SkillSectionCard = ({
                         style={{ opacity: 0.12 }}
                       />
                     )}
-                    <span className="relative text-xl sm:text-2xl leading-none mb-1">
+                    <span
+                      className={`relative text-xl sm:text-2xl leading-none mb-1 ${
+                        darkMode ? 'text-zinc-100' : 'text-zinc-900'
+                      }`}
+                    >
                       {skill.icon}
                     </span>
                     <span
@@ -218,9 +219,9 @@ const SkillSectionCard = ({
                   Featured Expertise
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {section.featuredSkills.slice(0, 6).map((feature, i) => (
+                  {section.featuredSkills.slice(0, 6).map((feature) => (
                     <span
-                      key={i}
+                      key={feature}
                       className={`px-2.5 py-1 rounded-full text-[10px] font-mono border ${
                         darkMode ? theme.bgChip : theme.bgChipLight
                       }`}
@@ -374,7 +375,7 @@ const Skills = ({ darkMode, id }: SkillsProps) => {
               const ThemeIcon = orbit.theme.icon;
               return (
                 <div
-                  key={oIdx}
+                  key={orbit.theme.tagline}
                   className="relative flex items-center justify-center"
                   style={{ minHeight: 320 }}
                 >
@@ -420,7 +421,7 @@ const Skills = ({ darkMode, id }: SkillsProps) => {
                       const keyId = `${oIdx}-${item.i}`;
                       return (
                         <motion.div
-                          key={item.i}
+                          key={item.skill.name}
                           initial={{ scale: 0 }}
                           whileInView={{ scale: 1 }}
                           viewport={{ once: true }}
@@ -511,7 +512,7 @@ const Skills = ({ darkMode, id }: SkillsProps) => {
             const proficiency = Math.max(65, 100 - sIdx * 6);
             return (
               <SkillSectionCard
-                key={sIdx}
+                key={section.title}
                 section={section}
                 theme={theme}
                 proficiency={proficiency}

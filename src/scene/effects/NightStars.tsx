@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
 
-const STAR_COUNT = 260;
+const STAR_COUNT = 420;
 
 export function NightStars() {
   const atmosphereMood = usePortfolioStore((state) => state.atmosphereMood);
@@ -15,7 +15,7 @@ export function NightStars() {
       const v = ((i * 197) % 1000) / 1000;
       const theta = u * Math.PI * 2;
       const phi = Math.acos(0.15 + v * 0.85);
-      const radius = 215;
+      const radius = 395;
 
       positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = radius * Math.cos(phi);

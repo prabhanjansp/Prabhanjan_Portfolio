@@ -20,7 +20,7 @@ export function InteractionPrompt() {
   const visible = Boolean(destination && !isPanelOpen && !isPaused && !showTouch);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-16 z-20 flex justify-center px-4 sm:bottom-20">
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4 sm:bottom-24">
       <AnimatePresence>
         {visible && destination && (
           <motion.button

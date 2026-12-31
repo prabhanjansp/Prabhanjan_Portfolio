@@ -84,7 +84,7 @@ export const executeCommand = (cmd: string): CommandOutputData => {
       return {
         type: 'experience',
         title: 'experience.log',
-        content: '2.5+ Years as Frontend Developer · Bangalore, India',
+        content: '3+ Years as Frontend Developer · Bangalore, India',
       };
     case 'cat education': {
       const formattedEducation: FormattedEducationEntry[] = educationData.map(

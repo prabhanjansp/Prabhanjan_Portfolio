@@ -1,11 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { NATURE_LANDMARKS } from '@/data/world';
 import { clamp } from '@/utils/math';
 import { getTerrainHeight } from './terrainHeight';
 
 export function Terrain() {
   const geometry = useMemo(() => {
-    const base = new THREE.PlaneGeometry(240, 260, 84, 92);
+    const base = new THREE.PlaneGeometry(480, 500, 128, 134);
     base.rotateX(-Math.PI / 2);
 
     const pos = base.attributes.position as THREE.BufferAttribute;
@@ -25,6 +26,8 @@ export function Terrain() {
 
     const valleyColor = new THREE.Color('#4a7c52');
     const meadowColor = new THREE.Color('#5d915c');
+    const sunlitMeadow = new THREE.Color('#6ea159');
+    const shoreSand = new THREE.Color('#8c826b');
     const slopeColor = new THREE.Color('#6f7d65');
     const peakColor = new THREE.Color('#80857e');
     const tempColor = new THREE.Color();
@@ -34,15 +37,32 @@ export function Terrain() {
       const y = fPos.getY(i);
       const z = fPos.getZ(i);
 
-      const subtleVariation = (Math.sin(x * 0.14) * Math.cos(z * 0.14) + 1) * 0.5;
-      tempColor.copy(valleyColor).lerp(meadowColor, subtleVariation * 0.65);
+      const meadowNoise =
+        (Math.sin(x * 0.08) * Math.cos(z * 0.08) + 1) * 0.5;
+      const warmPatch =
+        (Math.sin(x * 0.045 + 1.4) * Math.sin(z * 0.052 - 0.7) + 1) * 0.5;
 
-      if (y > 0.6) {
-        const slopeT = clamp((y - 0.6) / 4.5, 0, 1);
+      tempColor.copy(valleyColor).lerp(meadowColor, meadowNoise * 0.7);
+      if (warmPatch > 0.58) {
+        tempColor.lerp(sunlitMeadow, (warmPatch - 0.58) * 1.4);
+      }
+
+      // Subtle warm pebble shore halo around lakes & meandering stream
+      const { eastLake, westLagoon } = NATURE_LANDMARKS;
+      const eastShore = Math.hypot(x - eastLake.x, z - eastLake.z);
+      const westShore = Math.hypot(x - westLagoon.x, z - westLagoon.z);
+      const minShore = Math.min(eastShore, westShore);
+      if (minShore < 13.5 && y < 0.35) {
+        const shoreT = clamp(1 - (minShore - 8.5) / 5.0, 0, 1);
+        tempColor.lerp(shoreSand, shoreT * 0.72);
+      }
+
+      if (y > 1.4) {
+        const slopeT = clamp((y - 1.4) / 5.5, 0, 1);
         tempColor.lerp(slopeColor, slopeT);
       }
-      if (y > 4.8) {
-        const peakT = clamp((y - 4.8) / 4.2, 0, 1);
+      if (y > 6.8) {
+        const peakT = clamp((y - 6.8) / 6.2, 0, 1);
         tempColor.lerp(peakColor, peakT);
       }
 

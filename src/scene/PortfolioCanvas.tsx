@@ -127,7 +127,7 @@ export function PortfolioCanvas() {
       camera={{
         fov: 50,
         near: 0.2,
-        far: 340,
+        far: 640,
         position: [0, 7.5, 63],
       }}
       gl={{

@@ -6,6 +6,8 @@ export interface KeyboardInputState {
   left: boolean;
   right: boolean;
   sprint: boolean;
+  boost: boolean;
+  wheelie: boolean;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -20,8 +22,8 @@ function isEditableElement(target: EventTarget | null): boolean {
 }
 
 /**
- * Tracks movement keys in a mutable ref so 60fps `useFrame` loops
- * read input with zero React re-renders.
+ * Tracks movement, boost, and stunt keys in a mutable ref so 60fps `useFrame`
+ * loops read input with zero React re-renders.
  */
 export function useKeyboardControls() {
   const keysRef = useRef<KeyboardInputState>({
@@ -30,6 +32,8 @@ export function useKeyboardControls() {
     left: false,
     right: false,
     sprint: false,
+    boost: false,
+    wheelie: false,
   });
 
   useEffect(() => {
@@ -55,6 +59,12 @@ export function useKeyboardControls() {
         case 'ShiftRight':
           keysRef.current.sprint = pressed;
           return true;
+        case 'Space':
+          keysRef.current.boost = pressed;
+          return true;
+        case 'KeyV':
+          keysRef.current.wheelie = pressed;
+          return true;
         default:
           return false;
       }
@@ -63,7 +73,7 @@ export function useKeyboardControls() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isEditableElement(event.target)) return;
       const handled = updateKey(event.code, true);
-      if (handled && event.code.startsWith('Arrow')) {
+      if (handled && (event.code.startsWith('Arrow') || event.code === 'Space')) {
         event.preventDefault();
       }
     };
@@ -78,6 +88,8 @@ export function useKeyboardControls() {
       keysRef.current.left = false;
       keysRef.current.right = false;
       keysRef.current.sprint = false;
+      keysRef.current.boost = false;
+      keysRef.current.wheelie = false;
     };
 
     window.addEventListener('keydown', handleKeyDown);

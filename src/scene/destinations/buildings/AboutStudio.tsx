@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { selectByMood } from '@/utils/math';
 
 export function AboutStudio({ accentColor }: { accentColor: string }) {
   const shadowsEnabled = usePortfolioStore(
@@ -13,12 +14,11 @@ export function AboutStudio({ accentColor }: { accentColor: string }) {
   const emblemRef = useRef<THREE.Mesh>(null);
   const smokeRef = useRef<THREE.Mesh>(null);
 
-  const windowGlow =
-    atmosphereMood === 'night'
-      ? 1.55
-      : atmosphereMood === 'golden'
-        ? 1.15
-        : 0.7;
+  const windowGlow = selectByMood(atmosphereMood, {
+    night: 1.55,
+    golden: 1.15,
+    day: 0.7,
+  });
 
   useFrame(({ clock }) => {
     if (isPaused) return;

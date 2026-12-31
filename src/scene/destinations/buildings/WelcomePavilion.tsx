@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { selectByMood } from '@/utils/math';
 
 export function WelcomePavilion({ accentColor }: { accentColor: string }) {
   const shadowsEnabled = usePortfolioStore(
@@ -11,12 +12,11 @@ export function WelcomePavilion({ accentColor }: { accentColor: string }) {
   const atmosphereMood = usePortfolioStore((state) => state.atmosphereMood);
   const crystalRef = useRef<THREE.Mesh>(null);
 
-  const glowIntensity =
-    atmosphereMood === 'night'
-      ? 1.75
-      : atmosphereMood === 'golden'
-        ? 1.35
-        : 0.95;
+  const glowIntensity = selectByMood(atmosphereMood, {
+    night: 1.75,
+    golden: 1.35,
+    day: 0.95,
+  });
 
   useFrame(({ clock }) => {
     if (isPaused || !crystalRef.current) return;

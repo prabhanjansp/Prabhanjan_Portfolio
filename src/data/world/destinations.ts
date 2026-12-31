@@ -109,8 +109,8 @@ export const DESTINATION_MAP: Record<DestinationId, DestinationConfig> =
   );
 
 export const WORLD_BOUNDS: WorldBounds = {
-  minX: -48,
-  maxX: 48,
-  minZ: -78,
-  maxZ: 64,
+  minX: -128,
+  maxX: 128,
+  minZ: -145,
+  maxZ: 132,
 };

@@ -60,3 +60,13 @@ export function distanceXZ(
   const dz = az - bz;
   return Math.hypot(dx, dz);
 }
+
+/**
+ * Selects a mood-specific preset value for day, golden hour, or night.
+ */
+export function selectByMood<T>(
+  mood: 'day' | 'golden' | 'night',
+  presets: { day: T; golden: T; night: T },
+): T {
+  return presets[mood];
+}

@@ -21,7 +21,7 @@ export const educationData: ClassicEducationItem[] = [
     degree: 'Bachelor of Computer Applications',
     institution: 'The National Degree College Basavangudi',
     duration: '2015 - 2018',
-    location: 'Bangalore India',
+    location: 'Bangalore, India',
     courses: [
       'Data Structures',
       'Computer Architecture',
@@ -41,11 +41,11 @@ export const certificationsData: ClassicCertificationItem[] = [
     credentialId: '6ykky6kp5d3u',
     link: 'https://verify.skilljar.com/c/6ykky6kp5d3u',
   },
-    {
+  {
     name: 'Claude Academy: Introduction to Model Context Protocol',
     issuer: 'Academy-Anthropic',
     date: 'Dec 2026',
-    description: 'About Complete Usage of Model Context Protocal ',
+    description: 'About Complete Usage of Model Context Protocol',
     credentialId: 'd6133c9552d65540d97c581e83360345',
     link: 'https://academy.claude.com/verify/d6133c9552d65540d97c581e83360345',
   },
@@ -91,7 +91,7 @@ export const certificationsData: ClassicCertificationItem[] = [
     name: 'Vibe Coding 101 with Replit',
     issuer: 'Replit',
     date: 'May 2025',
-    description: 'Vibe Coding 101 with Replit!.',
+    description: 'Vibe Coding 101 with Replit.',
     credentialId: '636bb5d8-28a3-4c0e-a504-468eb6943d09',
     link: 'https://learn.deeplearning.ai/accomplishments/636bb5d8-28a3-4c0e-a504-468eb6943d09',
   },

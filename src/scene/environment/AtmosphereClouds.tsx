@@ -13,8 +13,8 @@ interface CloudPuff {
   speed: number;
 }
 
-const CLOUD_PUFF_COUNT = 28;
-const WRAP_LIMIT = 140;
+const CLOUD_PUFF_COUNT = 44;
+const WRAP_LIMIT = 230;
 
 export function AtmosphereClouds() {
   const meshRef = useRef<THREE.InstancedMesh>(null);
@@ -26,18 +26,18 @@ export function AtmosphereClouds() {
     for (let i = 0; i < CLOUD_PUFF_COUNT; i += 1) {
       const clusterIndex = Math.floor(i / 2);
       const isSecondary = i % 2 === 1;
-      const baseX = ((clusterIndex * 37) % 240) - 120;
-      const baseZ = ((clusterIndex * 53) % 200) - 105;
-      const baseY = 34 + (clusterIndex % 5) * 3.8;
+      const baseX = ((clusterIndex * 53) % 420) - 210;
+      const baseZ = ((clusterIndex * 67) % 370) - 185;
+      const baseY = 40 + (clusterIndex % 5) * 4.2;
 
       list.push({
-        x: baseX + (isSecondary ? 4.2 : 0),
-        y: baseY + (isSecondary ? -0.9 : 0),
-        z: baseZ + (isSecondary ? 2.1 : 0),
-        scaleX: isSecondary ? 5.2 : 7.5,
-        scaleY: isSecondary ? 1.8 : 2.4,
-        scaleZ: isSecondary ? 3.8 : 4.8,
-        speed: 0.65 + (clusterIndex % 4) * 0.22,
+        x: baseX + (isSecondary ? 5.6 : 0),
+        y: baseY + (isSecondary ? -1.1 : 0),
+        z: baseZ + (isSecondary ? 2.8 : 0),
+        scaleX: isSecondary ? 6.8 : 9.8,
+        scaleY: isSecondary ? 2.2 : 3.0,
+        scaleZ: isSecondary ? 4.8 : 6.2,
+        speed: 0.75 + (clusterIndex % 4) * 0.25,
       });
     }
     return list;

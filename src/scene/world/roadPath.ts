@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DESTINATIONS } from '@/data/world';
+import { DESTINATIONS, NATURE_CLEARINGS } from '@/data/world';
 
 export const ROAD_WIDTH = 4.4;
 export const CURB_WIDTH = 0.35;
@@ -79,6 +79,24 @@ export function getDistanceToRoadOrPlaza(x: number, z: number): number {
     const plazaDist = Math.hypot(dx, dz) - dest.interactionRadius * 0.72;
     if (plazaDist < minDist) {
       minDist = plazaDist;
+    }
+  }
+
+  return minDist;
+}
+
+/**
+ * Computes minimum clearance distance to the road, station plazas, and scenic nature clearings
+ * (lakes, waterfall cliff, pine camp, and meadow windmill).
+ */
+export function getDistanceToNatureClearings(x: number, z: number): number {
+  let minDist = getDistanceToRoadOrPlaza(x, z);
+
+  for (let i = 0; i < NATURE_CLEARINGS.length; i += 1) {
+    const clearing = NATURE_CLEARINGS[i];
+    const d = Math.hypot(x - clearing.x, z - clearing.z) - clearing.clearingRadius;
+    if (d < minDist) {
+      minDist = d;
     }
   }
 

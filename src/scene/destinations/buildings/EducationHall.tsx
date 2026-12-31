@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { selectByMood } from '@/utils/math';
 
 export function EducationHall({ accentColor }: { accentColor: string }) {
   const shadowsEnabled = usePortfolioStore(
@@ -11,12 +12,11 @@ export function EducationHall({ accentColor }: { accentColor: string }) {
   const atmosphereMood = usePortfolioStore((state) => state.atmosphereMood);
   const crestRef = useRef<THREE.Mesh>(null);
 
-  const libraryGlow =
-    atmosphereMood === 'night'
-      ? 1.5
-      : atmosphereMood === 'golden'
-        ? 1.1
-        : 0.55;
+  const libraryGlow = selectByMood(atmosphereMood, {
+    night: 1.5,
+    golden: 1.1,
+    day: 0.55,
+  });
 
   useFrame(({ clock }) => {
     if (isPaused || !crestRef.current) return;

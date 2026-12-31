@@ -132,6 +132,12 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
           'Version control, pre-commit quality gates, and collaborative release workflows.',
       },
       {
+        name: 'SonarQube',
+        badge: 'SQ',
+        description:
+          'Static code analysis, quality gates, vulnerability scanning, and code coverage tracking.',
+      },
+      {
         name: 'Postman, Insomnia & Swagger',
         badge: 'API',
         description:

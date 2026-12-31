@@ -28,7 +28,6 @@ import {
 import { usePortfolioStore } from '@/store/usePortfolioStore';
 import type { MusicStyle, QualityPreset } from '@/types';
 import { soundEffects } from '@/utils/sound';
-import { useShouldShowTouchControls } from '@/hooks';
 import {
   ambientMusic,
   getJourneyMusicStageInfo,
@@ -42,7 +41,6 @@ const MUSIC_STYLE_OPTIONS: Array<{ id: MusicStyle; label: string }> = [
 ];
 
 export function PortfolioHud() {
-  const showTouch = useShouldShowTouchControls();
   const [showQuickNav, setShowQuickNav] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
 
@@ -647,25 +645,7 @@ export function PortfolioHud() {
         </AnimatePresence>
       </div>
 
-      {/* Bottom Controls Hint */}
-      {!showTouch && (
-        <div className="flex justify-center">
-          <div className="pointer-events-auto rounded-full border border-zinc-700/80 bg-zinc-950/80 px-4 py-2 text-center font-mono text-[11px] text-zinc-200 shadow-lg backdrop-blur-md sm:text-xs">
-            <kbd className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-orange-300">
-              W A S D
-            </kbd>{' '}
-            / Arrows to walk &middot;{' '}
-            <kbd className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-orange-300">
-              Shift
-            </kbd>{' '}
-            sprint &middot;{' '}
-            <kbd className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-orange-300">
-              E
-            </kbd>{' '}
-            to open stop &middot; Drag to orbit &middot; Scroll to zoom
-          </div>
-        </div>
-      )}
+      {/* Bottom controls handled by BikeDashboard cockpit dock */}
     </div>
   );
 }

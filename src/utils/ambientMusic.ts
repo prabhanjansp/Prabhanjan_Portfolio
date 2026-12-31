@@ -12,6 +12,24 @@ import {
 } from './rockSynth';
 import { getSharedAudioContext } from './sound';
 
+const ROCK_ENERGY_GAIN: Record<RockEnergyLevel, number> = {
+  panel: 0.32,
+  idle: 0.44,
+  walk: 0.5,
+  sprint: 0.56,
+};
+
+function resolveRockEnergy(
+  isPanelOpen: boolean,
+  isWalking: boolean,
+  isSprinting: boolean,
+): RockEnergyLevel {
+  if (isPanelOpen) return 'panel';
+  if (isSprinting) return 'sprint';
+  if (isWalking) return 'walk';
+  return 'idle';
+}
+
 interface ChordVoicing {
   root: number;
   padNotes: [number, number, number];
@@ -310,14 +328,7 @@ class TravelMusicEngine {
       musicStyle,
     );
 
-    const energyMultiplier =
-      energy === 'panel'
-        ? 0.32
-        : energy === 'idle'
-          ? 0.44
-          : energy === 'sprint'
-            ? 0.56
-            : 0.5;
+    const energyMultiplier = ROCK_ENERGY_GAIN[energy];
     const targetGain = Math.max(0, Math.min(1, musicVolume)) * energyMultiplier;
     this.masterGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.22);
 
@@ -381,13 +392,11 @@ class TravelMusicEngine {
 
     const isWalking = state.locomotionState === 'walking';
     const isSprinting = isWalking && worldRuntime.character.speed > 10.2;
-    const energy: RockEnergyLevel = state.isPanelOpen
-      ? 'panel'
-      : isSprinting
-        ? 'sprint'
-        : isWalking
-          ? 'walk'
-          : 'idle';
+    const energy = resolveRockEnergy(
+      state.isPanelOpen,
+      isWalking,
+      isSprinting,
+    );
 
     if (state.musicStyle === 'rock') {
       this.tickRock(

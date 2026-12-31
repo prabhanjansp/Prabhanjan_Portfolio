@@ -1,11 +1,17 @@
 import { create } from 'zustand';
 import {
+  BIKE_RIDE_MODES,
   DEFAULT_CAMERA_CONFIG,
   DESTINATIONS,
   DESTINATION_MAP,
   QUALITY_PRESETS,
 } from '@/data/world';
 import type {
+  BikeHeadlightMode,
+  BikePaintId,
+  BikeRideMode,
+  BikeRuntimeState,
+  BikeSignalMode,
   CameraConfig,
   CharacterLocomotionState,
   CharacterRuntimeState,
@@ -23,6 +29,7 @@ import type {
  */
 export const worldRuntime: {
   character: CharacterRuntimeState;
+  bike: BikeRuntimeState;
   joystickInput: { x: number; y: number };
 } = {
   character: {
@@ -35,6 +42,19 @@ export const worldRuntime: {
     rotationY: Math.PI,
     speed: 0,
     locomotion: 'idle',
+  },
+  bike: {
+    steerInput: 0,
+    leanAngle: 0,
+    wheelRotation: 0,
+    wheeliePitch: 0,
+    suspensionOffset: 0,
+    isBraking: false,
+    isBoosting: false,
+    nitroLevel: 100,
+    touchBoost: false,
+    touchWheelie: false,
+    hornPulseAt: 0,
   },
   joystickInput: { x: 0, y: 0 },
 };
@@ -67,9 +87,16 @@ export interface PortfolioStoreState {
   activePanelId: DestinationId | null;
   isPanelOpen: boolean;
 
-  // Character movement state (discrete status for HUD/UI)
+  // Character movement & sports bike state
   locomotionState: CharacterLocomotionState;
   cameraConfig: CameraConfig;
+  isMountedOnBike: boolean;
+  rideMode: BikeRideMode;
+  paintId: BikePaintId;
+  headlightMode: BikeHeadlightMode;
+  signalMode: BikeSignalMode;
+  isUnderglowEnabled: boolean;
+  isEngineAudioEnabled: boolean;
 
   // Actions
   setMode: (mode: ExperienceMode) => void;
@@ -94,6 +121,15 @@ export interface PortfolioStoreState {
   clearTeleportTarget: () => void;
   markDestinationVisited: (id: DestinationId) => void;
   updateCameraConfig: (partial: Partial<CameraConfig>) => void;
+  toggleMountBike: () => void;
+  setRideMode: (mode: BikeRideMode) => void;
+  cycleRideMode: () => void;
+  setBikePaint: (paintId: BikePaintId) => void;
+  cycleHeadlightMode: () => void;
+  setSignalMode: (mode: BikeSignalMode) => void;
+  toggleSignal: (mode: Exclude<BikeSignalMode, 'off'>) => void;
+  toggleUnderglow: () => void;
+  toggleEngineAudio: () => void;
   resetJourney: () => void;
 }
 
@@ -138,6 +174,13 @@ export const usePortfolioStore = create<PortfolioStoreState>((set, get) => ({
 
   locomotionState: 'idle',
   cameraConfig: DEFAULT_CAMERA_CONFIG,
+  isMountedOnBike: true,
+  rideMode: 'sport',
+  paintId: 'orange',
+  headlightMode: 'low',
+  signalMode: 'off',
+  isUnderglowEnabled: true,
+  isEngineAudioEnabled: true,
 
   setMode: (mode) =>
     set((state) => {
@@ -276,11 +319,51 @@ export const usePortfolioStore = create<PortfolioStoreState>((set, get) => ({
       cameraConfig: { ...state.cameraConfig, ...partial },
     })),
 
+  toggleMountBike: () =>
+    set((state) => ({ isMountedOnBike: !state.isMountedOnBike })),
+
+  setRideMode: (rideMode) => set({ rideMode }),
+
+  cycleRideMode: () =>
+    set((state) => {
+      const idx = BIKE_RIDE_MODES.indexOf(state.rideMode);
+      const next = BIKE_RIDE_MODES[(idx + 1) % BIKE_RIDE_MODES.length];
+      return { rideMode: next };
+    }),
+
+  setBikePaint: (paintId) => set({ paintId }),
+
+  cycleHeadlightMode: () =>
+    set((state) => {
+      const order: BikeHeadlightMode[] = ['off', 'low', 'high'];
+      const idx = order.indexOf(state.headlightMode);
+      return { headlightMode: order[(idx + 1) % order.length] };
+    }),
+
+  setSignalMode: (signalMode) => set({ signalMode }),
+
+  toggleSignal: (target) =>
+    set((state) => ({
+      signalMode: state.signalMode === target ? 'off' : target,
+    })),
+
+  toggleUnderglow: () =>
+    set((state) => ({ isUnderglowEnabled: !state.isUnderglowEnabled })),
+
+  toggleEngineAudio: () =>
+    set((state) => ({ isEngineAudioEnabled: !state.isEngineAudioEnabled })),
+
   resetJourney: () => {
     worldRuntime.character.position = getSpawnPosition('welcome');
     worldRuntime.character.velocity = [0, 0, 0];
     worldRuntime.character.speed = 0;
     worldRuntime.character.locomotion = 'idle';
+    worldRuntime.bike.steerInput = 0;
+    worldRuntime.bike.leanAngle = 0;
+    worldRuntime.bike.wheeliePitch = 0;
+    worldRuntime.bike.isBraking = false;
+    worldRuntime.bike.isBoosting = false;
+    worldRuntime.bike.nitroLevel = 100;
 
     set({
       currentDestinationId: 'welcome',

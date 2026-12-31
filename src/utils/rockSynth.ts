@@ -5,6 +5,7 @@ import type {
   MusicStageId,
   MusicStyle,
 } from '@/types';
+import { selectByMood } from '@/utils/math';
 
 export type AtmosphereMood = 'day' | 'golden' | 'night';
 export type RockEnergyLevel = 'panel' | 'idle' | 'walk' | 'sprint';
@@ -528,6 +529,64 @@ export interface RockStepParams {
   energy: RockEnergyLevel;
 }
 
+const LEAD_GAIN_BY_STAGE: Record<MusicStageId, number> = {
+  'open-road': 0.075,
+  'driving-crunch': 0.1,
+  'anthemic-finale': 0.13,
+};
+
+const LEAD_STEP_TO_INDEX: Record<number, number> = {
+  0: 0,
+  3: 1,
+  4: 2,
+  6: 3,
+};
+
+function resolveCabCutoff(
+  energy: RockEnergyLevel,
+  mood: AtmosphereMood,
+): number {
+  if (energy === 'panel') return 1100;
+  return selectByMood(mood, { night: 1520, golden: 1760, day: 2050 });
+}
+
+function scheduleRockDrums(
+  bus: RockBus,
+  stageDef: StageDefinition,
+  stageId: MusicStageId,
+  stepInBar: number,
+  barIndex: number,
+  when: number,
+  energy: RockEnergyLevel,
+): void {
+  if (energy === 'walk' || energy === 'sprint') {
+    const kickLevel = energy === 'sprint' ? 0.44 : 0.38;
+    const snareLevel = energy === 'sprint' ? 0.32 : 0.27;
+    const hatLevel = energy === 'sprint' ? 0.12 : 0.09;
+
+    if (stageDef.kickSteps.includes(stepInBar)) {
+      triggerKick(bus, when, kickLevel);
+    }
+    if (stepInBar === 2 || stepInBar === 6) {
+      triggerSnare(bus, when, snareLevel);
+    } else if (barIndex === 3 && stepInBar === 7) {
+      triggerSnare(bus, when, snareLevel * 0.52);
+    }
+
+    const isOpenHat =
+      (stageId !== 'open-road' || energy === 'sprint') && stepInBar === 6;
+    const hatAccent = stepInBar % 2 === 0 ? 1.15 : 0.72;
+    triggerHiHat(bus, when, isOpenHat, hatLevel * hatAccent);
+    return;
+  }
+
+  if (energy === 'idle') {
+    if (stepInBar === 0) triggerKick(bus, when, 0.22);
+    if (stepInBar === 4) triggerSnare(bus, when, 0.11);
+    if (stepInBar % 2 === 0) triggerHiHat(bus, when, false, 0.045);
+  }
+}
+
 /**
  * Schedules a single eighth-note slice of the procedural journey rock track.
  * 8 steps = 1 chord bar; 32 steps = full 4-chord progression.
@@ -549,48 +608,10 @@ export function scheduleRockStep({
   const stepInBar = stepIndex % 8;
   const chord = progression[barIndex];
 
-  // Tune amp cab warmth by lighting mood & panel state
-  const cabCutoff =
-    energy === 'panel'
-      ? 1100
-      : mood === 'night'
-        ? 1520
-        : mood === 'golden'
-          ? 1760
-          : 2050;
+  const cabCutoff = resolveCabCutoff(energy, mood);
   bus.guitarCabFilter.frequency.setTargetAtTime(cabCutoff, when, 0.12);
 
-  // 1. Drums
-  if (energy === 'walk' || energy === 'sprint') {
-    const kickLevel = energy === 'sprint' ? 0.44 : 0.38;
-    const snareLevel = energy === 'sprint' ? 0.32 : 0.27;
-    const hatLevel = energy === 'sprint' ? 0.12 : 0.09;
-
-    if (stageDef.kickSteps.includes(stepInBar)) {
-      triggerKick(bus, when, kickLevel);
-    }
-    if (stepInBar === 2 || stepInBar === 6) {
-      triggerSnare(bus, when, snareLevel);
-    } else if (barIndex === 3 && stepInBar === 7) {
-      // Bar turnaround snare fill into next cycle
-      triggerSnare(bus, when, snareLevel * 0.52);
-    }
-
-    const isOpenHat =
-      (stageId !== 'open-road' || energy === 'sprint') && stepInBar === 6;
-    const hatAccent = stepInBar % 2 === 0 ? 1.15 : 0.72;
-    triggerHiHat(bus, when, isOpenHat, hatLevel * hatAccent);
-  } else if (energy === 'idle') {
-    if (stepInBar === 0) {
-      triggerKick(bus, when, 0.22);
-    }
-    if (stepInBar === 4) {
-      triggerSnare(bus, when, 0.11);
-    }
-    if (stepInBar % 2 === 0) {
-      triggerHiHat(bus, when, false, 0.045);
-    }
-  }
+  scheduleRockDrums(bus, stageDef, stageId, stepInBar, barIndex, when, energy);
 
   // 2. Electric Bass
   if (energy === 'walk' || energy === 'sprint') {
@@ -651,27 +672,21 @@ export function scheduleRockStep({
   }
 
   // 4. Lead Riff / Anthem Melody
-  if (energy === 'walk' || energy === 'sprint') {
-    const playLeadBar = stageId === 'anthemic-finale' || barIndex % 2 === 1;
-    if (playLeadBar && (stepInBar === 0 || stepInBar === 3 || stepInBar === 4 || stepInBar === 6)) {
-      const noteIdx =
-        stepInBar === 0 ? 0 : stepInBar === 3 ? 1 : stepInBar === 4 ? 2 : 3;
-      const leadDuration =
-        stepInBar === 6 ? stepDurationSec * 1.85 : stepDurationSec * 1.25;
-      const leadGain =
-        stageId === 'anthemic-finale'
-          ? 0.13
-          : stageId === 'driving-crunch'
-            ? 0.1
-            : 0.075;
-      triggerLeadNote(
-        bus,
-        chord.leadNotes[noteIdx],
-        when,
-        leadDuration,
-        leadGain,
-      );
-    }
+  const leadIndex = LEAD_STEP_TO_INDEX[stepInBar];
+  if (
+    (energy === 'walk' || energy === 'sprint') &&
+    (stageId === 'anthemic-finale' || barIndex % 2 === 1) &&
+    leadIndex !== undefined
+  ) {
+    const leadDuration =
+      stepInBar === 6 ? stepDurationSec * 1.85 : stepDurationSec * 1.25;
+    triggerLeadNote(
+      bus,
+      chord.leadNotes[leadIndex],
+      when,
+      leadDuration,
+      LEAD_GAIN_BY_STAGE[stageId],
+    );
   }
 }
 

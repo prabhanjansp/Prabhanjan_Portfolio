@@ -1,16 +1,12 @@
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import CurrentlyWidget from './About/CurrentlyWidget';
-import WhatIDo from './About/WhatIDo';
-import TechOrbit from './About/TechOrbit';
-import GridBackground from './GridBackground';
-import ProfileCard from './ProfileCard/ProfileCard';
-import Terminal from './Terminal/Terminal';
-import Tilt from './Tilt';
-
-const fontStyle = `
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-`;
+import GridBackground from '../GridBackground';
+import ProfileCard from '../ProfileCard/ProfileCard';
+import Terminal from '../Terminal/Terminal';
+import Tilt from '../Tilt';
+import CurrentlyWidget from './CurrentlyWidget';
+import TechOrbit from './TechOrbit';
+import WhatIDo from './WhatIDo';
 
 interface SectionHeadingProps {
   eyebrow: string;
@@ -81,7 +77,6 @@ const About = ({ darkMode, id }: AboutProps) => {
           content="https://prabhanjansp.web.app/icon.png"
         />
         <meta name="twitter:card" content="summary_large_image" />
-        <style>{fontStyle}</style>
       </Helmet>
 
       <motion.section

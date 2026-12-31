@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
 import type { DestinationConfig } from '@/types';
+import { selectByMood } from '@/utils/math';
 import { AboutStudio } from './buildings/AboutStudio';
 import { ContactBeacon } from './buildings/ContactBeacon';
 import { EducationHall } from './buildings/EducationHall';
@@ -120,8 +121,8 @@ export function DestinationStation({ destination }: DestinationStationProps) {
       </group>
 
       {/* Twin Plaza Entrance Streetlamps */}
-      {plazaLamps.map((lamp, idx) => (
-        <group key={idx} position={[lamp.x, 0, lamp.z]}>
+      {plazaLamps.map((lamp) => (
+        <group key={`plaza-lamp-${lamp.x}-${lamp.z}`} position={[lamp.x, 0, lamp.z]}>
           <mesh position={[0, 0.16, 0]} castShadow={shadowsEnabled}>
             <cylinderGeometry args={[0.12, 0.16, 0.32, 8]} />
             <meshStandardMaterial color="#18181b" roughness={0.5} metalness={0.5} />
@@ -135,13 +136,11 @@ export function DestinationStation({ destination }: DestinationStationProps) {
             <meshStandardMaterial
               color="#fef3c7"
               emissive="#fb923c"
-              emissiveIntensity={
-                atmosphereMood === 'night'
-                  ? 2.9
-                  : atmosphereMood === 'golden'
-                    ? 2.0
-                    : 0.4
-              }
+              emissiveIntensity={selectByMood(atmosphereMood, {
+                night: 2.9,
+                golden: 2.0,
+                day: 0.4,
+              })}
             />
           </mesh>
           <mesh position={[0, 3.16, 0]}>

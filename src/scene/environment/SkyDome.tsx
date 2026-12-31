@@ -116,7 +116,7 @@ export function SkyDome({ mood, sunPosition }: SkyDomeProps) {
 
   return (
     <mesh name="sky-dome" frustumCulled={false}>
-      <sphereGeometry args={[260, 24, 16]} />
+      <sphereGeometry args={[480, 24, 16]} />
       <primitive object={shaderMaterial} attach="material" />
     </mesh>
   );

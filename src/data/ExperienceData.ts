@@ -25,14 +25,14 @@ export const experienceData: ClassicExperienceItem[] = [
       'E-Charts',
       'Vitest',
       'Husky',
-      'StoryBook',
+      'Storybook',
       'TanStack',
       'Swagger',
       'RESTful APIs',
-      'Typescript',
+      'TypeScript',
       'Radix UI',
       'Strangler Fig Pattern',
-      'PlayWright',
+      'Playwright',
     ],
   },
   {
@@ -65,14 +65,14 @@ export const experienceData: ClassicExperienceItem[] = [
       'Async Storage',
       'RESTful APIs',
       'React Native Gesture Handler',
-      'React  Native Paper',
+      'React Native Paper',
       'React Native Elements',
     ],
   },
   {
     position: 'Assistant-Front-End Developer',
     company: 'Scontinent Technologies Pvt Ltd',
-    duration: 'Feb 2023 -- october 2023',
+    duration: 'Feb 2023 - October 2023',
     location: 'Bangalore, India',
     type: 'Full-time',
     responsibilities: [
@@ -99,7 +99,7 @@ export const experienceData: ClassicExperienceItem[] = [
   {
     position: 'Web Developer Intern',
     company: 'Scontinent Technologies Pvt Ltd',
-    duration: 'Mar 2022 -- Sep 2022',
+    duration: 'Mar 2022 - Sep 2022',
     location: 'Bangalore, India',
     type: 'Internship',
     responsibilities: [

@@ -88,7 +88,7 @@ function toWorldProjectItem(
     techStack: item.technologies.map((tech) => tech.trim()).filter(Boolean),
     screenshotUrls: [item.image || '/assets/fallback.svg'],
     githubUrl: item.github ?? '',
-    liveDemoUrl: item.live ?? item.github ?? '',
+    liveDemoUrl: item.live ?? '',
     featured: meta?.featured ?? index < 3,
   };
 }

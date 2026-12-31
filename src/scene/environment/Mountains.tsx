@@ -11,23 +11,23 @@ interface MountainSpec {
   color: string;
 }
 
-const MOUNTAIN_COUNT = 34;
+const MOUNTAIN_COUNT = 56;
 
 export function Mountains() {
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
   const specs = useMemo<MountainSpec[]>(() => {
-    const palette = ['#3f3f46', '#52525b', '#27272a', '#57534e'];
+    const palette = ['#3f3f46', '#52525b', '#27272a', '#57534e', '#44403c'];
     const items: MountainSpec[] = [];
 
     for (let i = 0; i < MOUNTAIN_COUNT; i += 1) {
       const angle = (i / MOUNTAIN_COUNT) * Math.PI * 2;
-      const radialWave = Math.sin(i * 2.37) * 18;
-      const radius = 112 + radialWave;
+      const radialWave = Math.sin(i * 2.37) * 28;
+      const radius = 192 + radialWave;
       const x = Math.cos(angle) * radius;
-      const z = Math.sin(angle) * radius * 1.12 - 8;
-      const scaleXZ = 16 + ((i * 7) % 13);
-      const scaleY = 20 + ((i * 11) % 24);
+      const z = Math.sin(angle) * radius * 1.08 - 6;
+      const scaleXZ = 24 + ((i * 7) % 18);
+      const scaleY = 28 + ((i * 11) % 34);
 
       items.push({
         x,

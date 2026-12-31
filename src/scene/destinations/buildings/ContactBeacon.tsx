@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { selectByMood } from '@/utils/math';
 
 export function ContactBeacon({ accentColor }: { accentColor: string }) {
   const shadowsEnabled = usePortfolioStore(
@@ -13,12 +14,11 @@ export function ContactBeacon({ accentColor }: { accentColor: string }) {
   const ringRef = useRef<THREE.Mesh>(null);
   const crystalRef = useRef<THREE.Mesh>(null);
 
-  const lampGlow =
-    atmosphereMood === 'night'
-      ? 1.6
-      : atmosphereMood === 'golden'
-        ? 1.15
-        : 0.65;
+  const lampGlow = selectByMood(atmosphereMood, {
+    night: 1.6,
+    golden: 1.15,
+    day: 0.65,
+  });
 
   useFrame(({ clock }) => {
     if (isPaused) return;

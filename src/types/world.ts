@@ -64,3 +64,52 @@ export interface JourneyMusicStageInfo {
   subtitle: string;
   bpm: number;
 }
+
+export type BikeRideMode = 'eco' | 'sport' | 'track';
+
+export type BikePaintId =
+  | 'orange'
+  | 'emerald'
+  | 'blue'
+  | 'white'
+  | 'carbon';
+
+export type BikeHeadlightMode = 'off' | 'low' | 'high';
+
+export type BikeSignalMode = 'off' | 'left' | 'right' | 'hazard';
+
+export interface BikeRideSpec {
+  id: BikeRideMode;
+  label: string;
+  maxSpeed: number;
+  boostMultiplier: number;
+  acceleration: number;
+  deceleration: number;
+  turnSpeed: number;
+  maxLeanRad: number;
+  topDisplayKmh: number;
+  engineBaseHz: number;
+}
+
+export interface BikePaintPreset {
+  id: BikePaintId;
+  label: string;
+  primary: string;
+  accent: string;
+  rim: string;
+  glow: string;
+}
+
+export interface BikeRuntimeState {
+  steerInput: number;
+  leanAngle: number;
+  wheelRotation: number;
+  wheeliePitch: number;
+  suspensionOffset: number;
+  isBraking: boolean;
+  isBoosting: boolean;
+  nitroLevel: number;
+  touchBoost: boolean;
+  touchWheelie: boolean;
+  hornPulseAt: number;
+}

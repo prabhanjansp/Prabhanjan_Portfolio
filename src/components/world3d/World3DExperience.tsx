@@ -7,8 +7,10 @@ import {
 } from '@/hooks';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
 import { ambientMusic } from '@/utils/ambientMusic';
+import { bikeEngineAudio } from '@/utils/bikeAudio';
 import { ErrorBoundary } from './ErrorBoundary';
 import { DestinationPanelHost } from './panels';
+import { BikeDashboard } from './ui/BikeDashboard';
 import { DestinationBanner } from './ui/DestinationBanner';
 import { InteractionPrompt } from './ui/InteractionPrompt';
 import { LoadingScreen } from './ui/LoadingScreen';
@@ -54,9 +56,10 @@ export function World3DExperience() {
     };
   }, []);
 
-  // Sync procedural travel music with 3D world state, locomotion, mood, and tab visibility
+  // Sync procedural travel music & bike engine audio with 3D world state
   useEffect(() => {
     ambientMusic.sync();
+    bikeEngineAudio.sync();
 
     const unsubscribe = usePortfolioStore.subscribe((state, prevState) => {
       if (
@@ -74,14 +77,28 @@ export function World3DExperience() {
       ) {
         ambientMusic.sync();
       }
+
+      if (
+        state.mode !== prevState.mode ||
+        state.isSoundEnabled !== prevState.isSoundEnabled ||
+        state.isEngineAudioEnabled !== prevState.isEngineAudioEnabled ||
+        state.isMountedOnBike !== prevState.isMountedOnBike ||
+        state.rideMode !== prevState.rideMode ||
+        state.isPaused !== prevState.isPaused ||
+        state.isPanelOpen !== prevState.isPanelOpen
+      ) {
+        bikeEngineAudio.sync();
+      }
     });
 
     const handleVisibilityChange = () => {
       ambientMusic.sync();
+      bikeEngineAudio.sync();
     };
 
     const handleFirstGesture = () => {
       ambientMusic.unlock();
+      bikeEngineAudio.sync();
       window.removeEventListener('pointerdown', handleFirstGesture);
       window.removeEventListener('keydown', handleFirstGesture);
     };
@@ -98,6 +115,7 @@ export function World3DExperience() {
       window.removeEventListener('pointerdown', handleFirstGesture);
       window.removeEventListener('keydown', handleFirstGesture);
       ambientMusic.stop();
+      bikeEngineAudio.stop();
     };
   }, []);
 
@@ -137,6 +155,7 @@ export function World3DExperience() {
         <DestinationBanner />
         <InteractionPrompt />
         <TouchControls />
+        <BikeDashboard />
         <DestinationPanelHost />
         <LoadingScreen />
       </main>

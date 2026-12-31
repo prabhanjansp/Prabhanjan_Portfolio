@@ -22,7 +22,7 @@ export const projectsData: ClassicProjectItem[] = [
     image: '/assets/project9.png',
   },
  
-    {
+  {
     title: 'AuditGuard (DepGuard AI)',
     description:
       'Published an intelligent dependency auditing, 10-dimension health scoring, and automated AST package migration CLI and local web dashboard for JavaScript and TypeScript repos. Detects npm, pnpm, Yarn, and Bun without guessing, correlates OSV.dev, GitHub Advisories, deps.dev, and npm provenance across transitive graphs, analyzes real code reachability via the TypeScript Compiler API, and runs dry-run AST codemods with frozen-lockfile checks, test validation, and one-command rollback.',
@@ -88,7 +88,7 @@ export const projectsData: ClassicProjectItem[] = [
       'React.js',
       'Material UI',
       'Axios',
-      'LocalStorage ',
+      'LocalStorage',
       'OpenWeatherMap API',
       'React-Echarts',
       'Context API',
@@ -150,7 +150,7 @@ export const projectsData: ClassicProjectItem[] = [
       'React.js',
       'Material UI',
       'Axios',
-      'LocalStorage ',
+      'LocalStorage',
       'Crypto API',
       'News API',
       'Context API',
@@ -171,7 +171,6 @@ export const projectsData: ClassicProjectItem[] = [
       'React Native Paper',
     ],
     github: 'https://github.com/Raorakshith/NammaMartNew',
-    live: 'https://taskmanager-demo.com',
     image: '/assets/fallback.svg',
   },
 ];

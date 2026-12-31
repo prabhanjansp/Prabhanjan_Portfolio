@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { selectByMood } from '@/utils/math';
 import { ROAD_SAMPLES, ROAD_WIDTH } from './roadPath';
 
 interface LampPost {
@@ -94,24 +95,21 @@ export function Streetlights() {
   }, []);
 
   useEffect(() => {
-    materials.lantern.emissiveIntensity =
-      atmosphereMood === 'night'
-        ? 3.1
-        : atmosphereMood === 'golden'
-          ? 2.2
-          : 0.45;
-    materials.lightCone.opacity =
-      atmosphereMood === 'night'
-        ? 0.085
-        : atmosphereMood === 'golden'
-          ? 0.04
-          : 0.0;
-    materials.groundPool.opacity =
-      atmosphereMood === 'night'
-        ? 0.3
-        : atmosphereMood === 'golden'
-          ? 0.15
-          : 0.0;
+    materials.lantern.emissiveIntensity = selectByMood(atmosphereMood, {
+      night: 3.1,
+      golden: 2.2,
+      day: 0.45,
+    });
+    materials.lightCone.opacity = selectByMood(atmosphereMood, {
+      night: 0.085,
+      golden: 0.04,
+      day: 0.0,
+    });
+    materials.groundPool.opacity = selectByMood(atmosphereMood, {
+      night: 0.3,
+      golden: 0.15,
+      day: 0.0,
+    });
   }, [
     atmosphereMood,
     materials.groundPool,
@@ -248,9 +246,9 @@ export function Streetlights() {
         visible={atmosphereMood !== 'day'}
       />
 
-      {keyLightPosts.map((post, idx) => (
+      {keyLightPosts.map((post) => (
         <pointLight
-          key={`lamp-glow-${idx}`}
+          key={`lamp-glow-${post.bulbX}-${post.bulbZ}`}
           position={[post.bulbX, 3.35, post.bulbZ]}
           color="#fb923c"
           intensity={atmosphereMood === 'night' ? 11 : 7}

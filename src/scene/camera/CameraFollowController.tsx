@@ -108,7 +108,8 @@ export function CameraFollowController() {
         return;
       }
 
-      const prev = pointers.get(event.pointerId)!;
+      const prev = pointers.get(event.pointerId);
+      if (!prev) return;
       const dx = event.clientX - prev.x;
       const dy = event.clientY - prev.y;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -186,12 +187,14 @@ export function CameraFollowController() {
     if (!initializedRef.current) return;
 
     const dt = Math.min(delta, 0.05);
-    const { cameraConfig, isPaused } = usePortfolioStore.getState();
+    const { cameraConfig, isPaused, isMountedOnBike } =
+      usePortfolioStore.getState();
     if (isPaused) return;
 
     const [cx, cy, cz] = worldRuntime.character.position;
     const [vx, , vz] = worldRuntime.character.velocity;
     const speed = worldRuntime.character.speed;
+    const isBoosting = worldRuntime.bike.isBoosting;
 
     currentYawRef.current = dampAngle(
       currentYawRef.current,
@@ -201,8 +204,11 @@ export function CameraFollowController() {
     );
 
     const yaw = currentYawRef.current;
+    const speedPullback = isMountedOnBike
+      ? clamp((speed / 23) * 1.9, 0, 2.2) + (isBoosting ? 0.8 : 0)
+      : 0;
     const activeDistance =
-      cameraConfig.distance + introOffsetRef.current.distance;
+      cameraConfig.distance + introOffsetRef.current.distance + speedPullback;
     const activeHeight = cameraConfig.height + introOffsetRef.current.height;
     const rawCamX = cx + Math.sin(yaw) * activeDistance;
     const rawCamZ = cz + Math.cos(yaw) * activeDistance;
@@ -243,8 +249,11 @@ export function CameraFollowController() {
 
     desiredPos.set(clampedCamX, safeCamY, clampedCamZ);
 
+    const lookAheadDivisor = isMountedOnBike ? 14.5 : 9.2;
     const lookAheadFactor =
-      speed > 0.2 ? cameraConfig.lookAheadDistance / 9.2 : 0;
+      speed > 0.2
+        ? clamp(cameraConfig.lookAheadDistance / lookAheadDivisor, 0.14, 0.35)
+        : 0;
     desiredLookAt.set(
       cx + vx * lookAheadFactor,
       cy + 1.45,

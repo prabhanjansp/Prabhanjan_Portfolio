@@ -2,9 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  /* cursor: none !important; */
-}
 @layer base {
   body {
     @apply antialiased;
@@ -26,50 +23,6 @@
   transition: opacity 0.3s ease;
 }
 
-.typewriter h1 {
-  overflow: hidden;
-  white-space: nowrap;
-  margin: 0 auto;
-  letter-spacing: 0.05em;
-  animation: typing 3s steps(40, end), blink-caret 1s step-end infinite;
-}
-
-@keyframes typing {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
-.bg-grid-pattern {
-  mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-}
-/* Custom components */
-@layer components {
-  .btn-primary {
-    @apply px-6 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-300;
-  }
-  
-  .card {
-    @apply rounded-lg shadow-lg p-6 transition-all duration-300 hover:shadow-xl;
-  }
-}
-
-/* Custom utilities */
-@layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-600;
-  }
-  
-  .animate-delay-100 {
-    animation-delay: 0.1s;
-  }
-  
-  .animate-delay-200 {
-    animation-delay: 0.2s;
-  }
-}
 /* Terminal scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 8px;
@@ -88,15 +41,3 @@
   background-clip: padding-box;
   border: 2px solid transparent;
 }
-
-/* The typewriter cursor effect */
-@keyframes blink-caret {
-  from,
-  to {
-    border-color: transparent;
-  }
-  50% {
-    border-color: #e84c3d;
-  }
-}
-

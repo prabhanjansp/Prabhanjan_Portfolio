@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { DESTINATIONS } from '@/data/world';
-import { findNearestDestination } from '@/interaction';
 import { usePortfolioStore, worldRuntime } from '@/store/usePortfolioStore';
+import { findNearestDestination } from './proximityEngine';
 
 /**
  * Evaluates character proximity against all configured DESTINATIONS

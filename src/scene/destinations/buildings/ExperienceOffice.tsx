@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { selectByMood } from '@/utils/math';
 
 export function ExperienceOffice({ accentColor }: { accentColor: string }) {
   const shadowsEnabled = usePortfolioStore(
@@ -11,12 +12,11 @@ export function ExperienceOffice({ accentColor }: { accentColor: string }) {
   const atmosphereMood = usePortfolioStore((state) => state.atmosphereMood);
   const beaconRef = useRef<THREE.Mesh>(null);
 
-  const windowGlow =
-    atmosphereMood === 'night'
-      ? 1.45
-      : atmosphereMood === 'golden'
-        ? 1.05
-        : 0.65;
+  const windowGlow = selectByMood(atmosphereMood, {
+    night: 1.45,
+    golden: 1.05,
+    day: 0.65,
+  });
 
   useFrame(({ clock }) => {
     if (isPaused || !beaconRef.current) return;

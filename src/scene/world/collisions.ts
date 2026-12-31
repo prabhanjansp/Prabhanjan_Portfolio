@@ -1,4 +1,9 @@
-import { DESTINATIONS, WORLD_BOUNDS } from '@/data/world';
+import {
+  DESTINATIONS,
+  NATURE_LANDMARKS,
+  WIND_TURBINE_SPECS,
+  WORLD_BOUNDS,
+} from '@/data/world';
 import { clamp } from '@/utils/math';
 
 export interface CircleCollider {
@@ -7,18 +12,59 @@ export interface CircleCollider {
   radius: number;
 }
 
+const STATION_COLLIDER_RADIUS: Record<string, number> = {
+  welcome: 1.9,
+  skills: 2.45,
+  projects: 2.45,
+  contact: 2.45,
+};
+
 const WORLD_COLLIDERS: CircleCollider[] = [
   ...DESTINATIONS.map((dest) => ({
     x: dest.position[0],
     z: dest.position[2],
-    radius:
-      dest.id === 'welcome'
-        ? 1.9
-        : dest.id === 'skills' || dest.id === 'projects' || dest.id === 'contact'
-          ? 2.45
-          : 2.25,
+    radius: STATION_COLLIDER_RADIUS[dest.id] ?? 2.25,
   })),
-  { x: 22, z: 28, radius: 5.7 },
+  // Eastern scenic lake deep water + pier boat
+  {
+    x: NATURE_LANDMARKS.eastLake.x,
+    z: NATURE_LANDMARKS.eastLake.z,
+    radius: NATURE_LANDMARKS.eastLake.colliderRadius,
+  },
+  // Western waterfall lagoon deep water & granite cliff face
+  {
+    x: NATURE_LANDMARKS.westLagoon.x,
+    z: NATURE_LANDMARKS.westLagoon.z,
+    radius: NATURE_LANDMARKS.westLagoon.colliderRadius,
+  },
+  {
+    x: NATURE_LANDMARKS.waterfallCliff.x,
+    z: NATURE_LANDMARKS.waterfallCliff.z,
+    radius: NATURE_LANDMARKS.waterfallCliff.colliderRadius,
+  },
+  // Pine-glade campfire core & tent
+  {
+    x: NATURE_LANDMARKS.pineCamp.x + 0.45,
+    z: NATURE_LANDMARKS.pineCamp.z + 0.55,
+    radius: 1.55,
+  },
+  {
+    x: NATURE_LANDMARKS.pineCamp.x - 1.9,
+    z: NATURE_LANDMARKS.pineCamp.z - 1.3,
+    radius: 1.85,
+  },
+  // Countryside windmill base
+  {
+    x: NATURE_LANDMARKS.windmill.x,
+    z: NATURE_LANDMARKS.windmill.z,
+    radius: NATURE_LANDMARKS.windmill.colliderRadius,
+  },
+  // Clean-tech wind turbine bases
+  ...WIND_TURBINE_SPECS.map((spec) => ({
+    x: spec.x,
+    z: spec.z,
+    radius: 1.1,
+  })),
 ];
 
 /**
