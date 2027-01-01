@@ -41,24 +41,37 @@ export const projectsData: ClassicProjectItem[] = [
     live: 'https://www.npmjs.com/package/auditguard',
     image: '/assets/project8.png',
   },
-   {
-    title: 'Cine Verse🎥',
+    {
+    title: 'WorkSpace 📝',
     description:
-      'Cine verse is a modern, responsive web application built with React that allows users to discover trending movies, TV shows, and actors. Powered by the TMDB API, it offers a sleek interface with dark/light mode, search functionality, and personalized watchlists...',
+      'WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform. It features a 16-block Tiptap rich-text editor with autosave and optimistic concurrency, infinite nested pages, Table & Kanban databases, weighted PostgreSQL full-text search with Cmd+K palette, real-time Socket.IO + Yjs collaborative editing, RBAC workspaces with sharing ACLs, S3 presigned attachments, and permission-aware pgvector AI RAG search.',
     technologies: [
-      'React js',
-      'javascript',
-      'Material ui',
-      'Debounce',
-      'TMDB API',
-      'Firebase',
-      'Vercel',
-      'Framer Motion',
+      'React',
+      'TypeScript',
+      'Vite',
+      'Tailwind CSS',
+      'Tiptap',
+      'TanStack Query',
+      'Zustand',
+      'Node.js',
+      'Express',
+      'Prisma',
+      'PostgreSQL',
+      'pgvector',
+      'Socket.IO',
+      'Yjs',
+      'Docker',
+      'Vitest',
+      'Playwright',
+      'GitHub Actions',
     ],
-    github: 'https://github.com/prabhanjansp/movieapp',
-    live: 'https://movieapp-n29e.vercel.app/',
-    image: '/assets/project1.png',
+    github: 'https://github.com/prabhanjansp/workspace',
+    live: 'https://github.com/prabhanjansp/workspace/releases/tag/v1.0.0', // Add your deployed URL once hosted (no live URL yet; release: https://github.com/prabhanjansp/workspace/releases/tag/v1.0.0)
+    image: '/assets/project10.png',
   },
+
+
+ 
   {
     title: 'ChronoLogic: Smart Focus Timer ⏱️',
     description:
